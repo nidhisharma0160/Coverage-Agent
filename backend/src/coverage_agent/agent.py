@@ -70,6 +70,14 @@ class CaseState:
     authoritative: AuthoritativeBenefit | None = None
     phone_attempts: int = 0
     phone_completed: bool = False
+    # Set only on a failed phone attempt (mirrors the trace entry's own
+    # "failure_code" — see _phone_insurer). This is the authoritative
+    # upstream reason _resolve_escalation_code must use instead of
+    # whatever string the model later supplies to escalate (Phase 5C
+    # correction — a live model invented "unsupported_payer_phone_failed"
+    # instead of echoing this exact value, silently losing the tailored
+    # rep_refused checklist).
+    phone_failure_code: str | None = None
     coverage_validated: bool = False
     model_reading: BenefitReading | None = None
     locked: bool = False
@@ -168,6 +176,64 @@ def _is_benefit_complete(benefit: AuthoritativeBenefit) -> bool:
     )
 
 
+def _resolve_escalation_code(model_code: str | None, state: CaseState) -> tuple[str, str | None]:
+    """Decide the escalation code that actually gets persisted (Phase 5C
+    correction for CLAUDE.md rule 9: a model-generated string must never
+    override an authoritative upstream failure reason).
+
+    Priority, independent of what the model said:
+      1. A deterministic validator rejection (state.locked) -> "field_mismatch".
+      2. A failed phone attempt (state.phone_failure_code) -> that exact
+         upstream failure_reason (e.g. "rep_refused"), never the model's
+         own paraphrase of it.
+      3. A rejected electronic subscriber lookup -> "rejected_member".
+    None of these three ever coexist in practice (each guard-blocks the
+    others' preconditions), so there is no real priority conflict — the
+    ordering just documents which check runs first.
+
+    A code in followup.SYSTEM_ONLY_ESCALATION_CODES only ever arrives via
+    run_case's own internal forced calls (turn limit, planner/agent
+    exceptions) — never a real model choice — and is always used as-is,
+    skipping every check above: overriding it with a stale phone/benefit
+    fact from earlier in the case would misreport why the case actually
+    ended.
+
+    Absent any of the above, a model-supplied code that is in
+    followup.KNOWN_ESCALATION_CODES is trusted (no stronger signal
+    contradicts it); an unrecognized one fails closed to
+    followup.UNRECOGNIZED_ESCALATION_CODE rather than being persisted
+    as if it were a real, known reason (CLAUDE.md rule 9 again — no
+    fuzzy/substring matching, no normalization, just an exact-match
+    allowlist check).
+
+    Returns (final_code, rejected_model_code) — the second element is set
+    only when the model supplied a code that did not become the final
+    one, so the caller can preserve it as context without it ever
+    affecting the classification.
+    """
+    if model_code is not None and model_code in followup.SYSTEM_ONLY_ESCALATION_CODES:
+        return model_code, None
+
+    if state.locked:
+        authoritative: str | None = "field_mismatch"
+    elif state.phone_failure_code is not None:
+        authoritative = state.phone_failure_code
+    elif state.eligibility_outcome == EligibilityOutcome.REJECTED:
+        authoritative = "rejected_member"
+    else:
+        authoritative = None
+
+    if authoritative is not None:
+        rejected = model_code if model_code is not None and model_code != authoritative else None
+        return authoritative, rejected
+
+    if model_code is None:
+        return "planner_requested_escalation", None
+    if model_code in followup.KNOWN_ESCALATION_CODES:
+        return model_code, None
+    return followup.UNRECOGNIZED_ESCALATION_CODE, model_code
+
+
 def _calc_violation_code(exc: Exception) -> str:
     if isinstance(exc, CoverageInactiveError):
         return "coverage_inactive"
@@ -245,7 +311,9 @@ class CaseAgent:
                     summary = f"{call.tool.value} -> guard_rejected ({rejection.code})"
                     trace.append(
                         ToolCallRecord(
-                            tool=call.tool, turn=turn, outcome_summary=summary,
+                            tool=call.tool,
+                            turn=turn,
+                            outcome_summary=summary,
                             timestamp=datetime.now(UTC),
                         )
                     )
@@ -398,18 +466,18 @@ class CaseAgent:
                 "benefit": result.benefit.model_dump(exclude={"source", "verified_allowed_amount"}),
             }
         else:
+            failure_code = result.failure_reason or "phone_failed"
+            state.phone_failure_code = failure_code
             entry = {
                 "tool": ToolName.PHONE_INSURER.value,
                 "outcome": "failed",
-                "failure_code": result.failure_reason or "phone_failed",
+                "failure_code": failure_code,
             }
 
         entry["outcome_summary"] = f"phone_insurer -> {entry['outcome']}"
         return entry
 
-    def _submit_coverage(
-        self, arguments: dict[str, object], state: CaseState
-    ) -> dict[str, object]:
+    def _submit_coverage(self, arguments: dict[str, object], state: CaseState) -> dict[str, object]:
         try:
             model_reading = BenefitReading(**arguments)  # type: ignore[arg-type]
         except (ValidationError, TypeError) as exc:
@@ -494,17 +562,18 @@ class CaseAgent:
         self, appointment: Appointment, state: CaseState, arguments: dict[str, object]
     ) -> CaseRecord:
         code_raw = arguments.get("code")
-        code = code_raw if isinstance(code_raw, str) else None
+        model_code = code_raw if isinstance(code_raw, str) else None
+        code, rejected_model_code = _resolve_escalation_code(model_code, state)
 
         context: dict[str, object] = {}
-        if code is None:
-            code = "field_mismatch" if state.locked else "planner_requested_escalation"
         if code == "field_mismatch":
             context["disputed_fields"] = state.disputed_fields
             context["mismatches"] = state.mismatches
         for key in ("missing_fields", "note"):
             if key in arguments:
                 context[key] = arguments[key]
+        if rejected_model_code is not None:
+            context["rejected_model_code"] = rejected_model_code
 
         reason = followup.build_checklist(code, context)
         record = CaseRecord(

@@ -58,9 +58,7 @@ def run(
     pm_client = InMemoryPMClient()
     phone_client = FakePhoneClient(
         phone_result
-        or PhoneCheckResult(
-            success=False, benefit=None, call_reference_number=None, transcript=[]
-        )
+        or PhoneCheckResult(success=False, benefit=None, call_reference_number=None, transcript=[])
     )
     agent = CaseAgent(
         planner=OfflinePlanner(),

@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
+import { NavBar } from "@/components/NavBar";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Coverage Agent — Case Dashboard",
+  title: "Coverage Agent — AI Insurance Verification",
   description:
-    "Read-only dashboard for Coverage Agent dental benefit verification cases.",
+    "Coverage Agent is an AI assistant that checks dental insurance eligibility, follows up on missing benefits, and validates coverage — with a read-only case dashboard and audit trail.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <NavBar />
+        {children}
+        <footer className="siteFooter">
+          Coverage Agent is a prototype. All case data on this site is
+          synthetic; the insurer phone step is simulated, not a real call.
+        </footer>
+      </body>
     </html>
   );
 }

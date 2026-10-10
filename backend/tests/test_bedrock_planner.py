@@ -155,13 +155,7 @@ class TestMalformedToolName:
         planner, _ = _planner([_tool_use_response("check_eligibility", {})])
         # Simulate a malformed response where "name" isn't a string at all.
         client = FakeBedrockClient(
-            [
-                {
-                    "output": {
-                        "message": {"content": [{"toolUse": {"name": 12345, "input": {}}}]}
-                    }
-                }
-            ]
+            [{"output": {"message": {"content": [{"toolUse": {"name": 12345, "input": {}}}]}}}]
         )
         planner = BedrockPlanner(model_id="m", region="us-west-2", client=client)
         call = planner.next_action(ctx([]))
@@ -188,9 +182,7 @@ class TestMalformedToolInput:
         assert not isinstance(call.tool, ToolName)
 
     def test_argless_tool_with_unexpected_arguments_is_rejected(self) -> None:
-        planner, _ = _planner(
-            [_tool_use_response("check_eligibility", {"unexpected": "value"})]
-        )
+        planner, _ = _planner([_tool_use_response("check_eligibility", {"unexpected": "value"})])
         call = planner.next_action(ctx([]))
 
         assert not isinstance(call.tool, ToolName)
@@ -226,11 +218,7 @@ class TestUnauthorizedOrSmuggledArguments:
 
     def test_submit_coverage_cannot_smuggle_a_patient_identifier(self) -> None:
         planner, _ = _planner(
-            [
-                _tool_use_response(
-                    "submit_coverage", {"active": True, "patient_name": "Jane Doe"}
-                )
-            ]
+            [_tool_use_response("submit_coverage", {"active": True, "patient_name": "Jane Doe"})]
         )
         call = planner.next_action(ctx([]))
 
@@ -266,9 +254,7 @@ class TestNoToolUseInResponse:
         assert not isinstance(call.tool, ToolName)
 
     def test_non_list_content_is_rejected_not_crashed(self) -> None:
-        client = FakeBedrockClient(
-            [{"output": {"message": {"content": "not-a-list"}}}]
-        )
+        client = FakeBedrockClient([{"output": {"message": {"content": "not-a-list"}}}])
         planner = BedrockPlanner(model_id="m", region="us-west-2", client=client)
         call = planner.next_action(ctx([]))
 
@@ -350,9 +336,7 @@ class TestRetriesTimeoutsAndEscalationOnFailure:
         assert len(planner.sleeps) == 1  # type: ignore[attr-defined]
 
     def test_throttling_exhausts_retries_and_raises(self) -> None:
-        planner, client = _planner(
-            [_client_error("ThrottlingException")] * 3, max_retries=2
-        )
+        planner, client = _planner([_client_error("ThrottlingException")] * 3, max_retries=2)
 
         with pytest.raises(botocore.exceptions.ClientError):
             planner.next_action(ctx([]))
@@ -368,9 +352,7 @@ class TestRetriesTimeoutsAndEscalationOnFailure:
         assert len(client.calls) == 1  # never consumed the 2nd (would-be-successful) response
 
     def test_generic_botocore_error_is_retried_then_raises(self) -> None:
-        planner, client = _planner(
-            [botocore.exceptions.BotoCoreError()] * 3, max_retries=2
-        )
+        planner, client = _planner([botocore.exceptions.BotoCoreError()] * 3, max_retries=2)
 
         with pytest.raises(botocore.exceptions.BotoCoreError):
             planner.next_action(ctx([]))
@@ -563,9 +545,7 @@ class TestPlannerSourceProvenance:
     interface, never by agent.py checking a concrete class.
     """
 
-    def test_bedrock_planner_label_persists_even_on_an_escalated_case(
-        self, tmp_path: Path
-    ) -> None:
+    def test_bedrock_planner_label_persists_even_on_an_escalated_case(self, tmp_path: Path) -> None:
         planner, _ = _planner([_tool_use_response("write_record", {})] * 10, max_retries=0)
         agent = CaseAgent(
             planner=planner,
@@ -701,9 +681,7 @@ class TestUsageTrackingAndOverallBudget:
                 _tool_use_response("phone_insurer", {}),
             ]
         )
-        planner = BedrockPlanner(
-            model_id="m", region="us-west-2", client=client, max_total_calls=2
-        )
+        planner = BedrockPlanner(model_id="m", region="us-west-2", client=client, max_total_calls=2)
 
         planner.next_action(ctx([]))
         planner.next_action(ctx([{"tool": "check_eligibility"}]))

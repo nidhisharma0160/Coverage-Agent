@@ -79,5 +79,3 @@ class TestLocalJSONStorePersistsAcrossInstances:
 
         reloaded = LocalJSONStore(path)
         assert reloaded.get("A1") is not None
-
-

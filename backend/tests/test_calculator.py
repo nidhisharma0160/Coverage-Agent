@@ -241,9 +241,7 @@ class TestEscalationOnIncompleteOrInvalidData:
     def test_unknown_coverage_takes_priority_over_other_missing_fields_cleanly(self) -> None:
         # Whichever order checks run in, covered=None must still surface as
         # exactly "covered" missing, not be silently skipped.
-        benefit = dental_benefit(
-            covered=None, coinsurance_percent=None, deductible_remaining=None
-        )
+        benefit = dental_benefit(covered=None, coinsurance_percent=None, deductible_remaining=None)
 
         with pytest.raises(IncompleteBenefitDataError) as exc_info:
             calculate_dental_patient_portion(

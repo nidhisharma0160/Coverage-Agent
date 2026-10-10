@@ -1,74 +1,33 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import HomePage from "./page";
-import { makeFlaggedCase, makeVerifiedCase } from "@/lib/testFixtures";
-import { ApiError } from "@/lib/api";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import MarketingHomePage from "./page";
 
-const { fetchCases } = vi.hoisted(() => ({ fetchCases: vi.fn() }));
-vi.mock("@/lib/api", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
-  return { ...actual, fetchCases };
-});
+describe("MarketingHomePage", () => {
+  it("renders the hero, feature grid, how-it-works, and a final CTA band", () => {
+    render(<MarketingHomePage />);
 
-describe("HomePage", () => {
-  beforeEach(() => {
-    fetchCases.mockReset();
+    expect(
+      screen.getByRole("heading", {
+        name: "Less time on hold. More time for patients.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Automated eligibility checks"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Bedrock agent")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "See it run" })).toBeInTheDocument();
   });
 
-  it("shows a loading state before data arrives", () => {
-    fetchCases.mockReturnValue(new Promise(() => {})); // never resolves
-    render(<HomePage />);
+  it("links both CTA bands to the demo and dashboard routes", () => {
+    render(<MarketingHomePage />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading cases…");
-  });
-
-  it("shows an empty state when there are no cases", async () => {
-    fetchCases.mockResolvedValue([]);
-    render(<HomePage />);
-
-    await waitFor(() =>
-      expect(screen.getByText(/no cases found/i)).toBeInTheDocument(),
+    const demoLinks = screen.getAllByRole("link", { name: "Watch Agent Demo" });
+    const dashboardLinks = screen.getAllByRole("link", { name: "Explore Dashboard" });
+    expect(demoLinks.length).toBeGreaterThanOrEqual(1);
+    expect(dashboardLinks.length).toBeGreaterThanOrEqual(1);
+    demoLinks.forEach((link) => expect(link).toHaveAttribute("href", "/demo"));
+    dashboardLinks.forEach((link) =>
+      expect(link).toHaveAttribute("href", "/dashboard"),
     );
-  });
-
-  it("renders the case list once data arrives", async () => {
-    fetchCases.mockResolvedValue([makeVerifiedCase(), makeFlaggedCase()]);
-    render(<HomePage />);
-
-    await waitFor(() =>
-      expect(
-        screen.getByRole("link", { name: "DEMO-A-SUCCESS" }),
-      ).toBeInTheDocument(),
-    );
-    expect(
-      screen.getByRole("link", { name: "DEMO-B-REFUSAL" }),
-    ).toBeInTheDocument();
-  });
-
-  it("shows an error state when the API is unreachable", async () => {
-    fetchCases.mockRejectedValue(new ApiError("Could not reach the Coverage Agent API."));
-    render(<HomePage />);
-
-    await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        /could not reach the coverage agent api/i,
-      ),
-    );
-  });
-
-  it("always shows the demo-mode banner and scenario selector", () => {
-    fetchCases.mockReturnValue(new Promise(() => {}));
-    render(<HomePage />);
-
-    expect(screen.getByText(/demo mode/i)).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /scenario a/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /scenario b/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /scenario c/i }),
-    ).toBeInTheDocument();
   });
 });

@@ -47,7 +47,7 @@ export function VerifiedBenefitPanel({
         <Field
           label="Coinsurance (plan pays)"
           value={
-            benefit.coinsurance_percent
+            benefit.coinsurance_percent != null
               ? `${Number(benefit.coinsurance_percent) * 100}%`
               : null
           }
@@ -55,7 +55,7 @@ export function VerifiedBenefitPanel({
         <Field
           label="Deductible remaining"
           value={
-            benefit.deductible_remaining
+            benefit.deductible_remaining != null
               ? `$${benefit.deductible_remaining}`
               : null
           }
@@ -63,14 +63,14 @@ export function VerifiedBenefitPanel({
         <Field
           label="Annual max remaining"
           value={
-            benefit.annual_max_remaining
+            benefit.annual_max_remaining != null
               ? `$${benefit.annual_max_remaining}`
               : null
           }
         />
         <Field
           label="Copay"
-          value={benefit.copay ? `$${benefit.copay}` : null}
+          value={benefit.copay != null ? `$${benefit.copay}` : null}
         />
       </div>
     </div>

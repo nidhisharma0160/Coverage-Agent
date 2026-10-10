@@ -98,10 +98,21 @@ export function makeFlaggedCase(overrides: Partial<CaseRecord> = {}): CaseRecord
         outcome_summary: "phone_insurer -> failed",
         timestamp: "2026-10-09T00:00:01Z",
       },
+      {
+        tool: "escalate",
+        turn: 3,
+        outcome_summary: "escalate -> rep_refused",
+        timestamp: "2026-10-09T00:00:02Z",
+      },
     ],
     call_reference_number: null,
-    transcript: ["AGENT: Hello, this is an automated assistant."],
-    updated_at: "2026-10-09T00:00:01Z",
+    transcript: [
+      "SYSTEM: Dialing DELTA_UNSUPPORTED to verify benefits for appointment DEMO-B-REFUSAL.",
+      "SYSTEM: On hold for 5 minutes.",
+      "AGENT: Hello, this is an automated assistant calling to verify benefits. This call may be recorded for quality and accuracy.",
+      "REPRESENTATIVE: I'm not comfortable speaking with an automated system. Please have someone call back.",
+    ],
+    updated_at: "2026-10-09T00:00:02Z",
     pm_write_back_completed: false,
     planner_source: "offline_scripted",
     ...overrides,
@@ -112,6 +123,36 @@ export function makeConflictCase(overrides: Partial<CaseRecord> = {}): CaseRecor
   return makeFlaggedCase({
     appt_id: "DEMO-C-CONFLICT",
     payer_id: "METLIFE_INCOMPLETE",
+    trace: [
+      {
+        tool: "check_eligibility",
+        turn: 1,
+        outcome_summary: "check_eligibility -> ok",
+        timestamp: "2026-10-09T00:00:00Z",
+      },
+      {
+        tool: "phone_insurer",
+        turn: 2,
+        outcome_summary: "phone_insurer -> ok",
+        timestamp: "2026-10-09T00:00:01Z",
+      },
+      {
+        tool: "submit_coverage",
+        turn: 3,
+        outcome_summary:
+          "submit_coverage -> REJECTED annual_max_remaining: payer=1000.00 model=1500.0",
+        timestamp: "2026-10-09T00:00:02Z",
+      },
+      {
+        tool: "escalate",
+        turn: 4,
+        outcome_summary: "escalate -> field_mismatch",
+        timestamp: "2026-10-09T00:00:03Z",
+      },
+    ],
+    call_reference_number: "REF-METLIFE-0001",
+    transcript: ["AGENT: Hello, this is an automated assistant."],
+    updated_at: "2026-10-09T00:00:03Z",
     escalation: {
       code: "field_mismatch",
       message:

@@ -1,36 +1,73 @@
 :root {
+  /* Premium healthcare SaaS palette: deep navy + teal + light blue-gray. */
+  --navy: #0b1f3a;
+  --navy-soft: #16305a;
+  /* Heading/emphasis TEXT color — distinct from --navy, which stays a dark
+     brand color used for BACKGROUNDS (nav button, CTA band, workflow step
+     markers) in both themes. Text needs to flip to light against a dark
+     page background; a background color does not. In light mode this
+     equals --navy exactly (unchanged visual from before this variable
+     existed); in dark mode it's a pale, high-contrast tone instead of
+     literally navy. */
+  --heading: #0b1f3a;
+  /* Slightly darker than a "pure" teal (#0d9488) specifically so white
+     button text on it clears WCAG AA (4.5:1) at this font weight/size —
+     #0d9488 only reached 3.74:1. Still unmistakably teal. */
+  --teal: #0b7e74;
+  --teal-dark: #085e55;
+  --teal-soft: #e3f7f4;
   --background: #ffffff;
-  --foreground: #171717;
-  --surface: #f6f7f9;
-  --border: #d9dde3;
-  --muted: #5b6472;
-  --accent: #1d5fd6;
-  --verified-bg: #e3f6e8;
-  --verified-fg: #0a6b2e;
+  --foreground: #101826;
+  --surface: #f4f8fb;
+  --surface-strong: #eaf1f6;
+  --border: #dde5ec;
+  --muted: #5b6b7d;
+  --accent: var(--teal);
+  --accent-contrast: #ffffff;
+  --verified-bg: #e3f7f0;
+  --verified-fg: #0a7d5c;
   --flagged-bg: #fdeeea;
   --flagged-fg: #a4320f;
   --in-progress-bg: #eef1f5;
   --in-progress-fg: #44505e;
   --synthetic-bg: #fff6e0;
   --synthetic-fg: #8a5d00;
+  --shadow-sm: 0 1px 2px rgba(11, 31, 58, 0.06), 0 1px 1px rgba(11, 31, 58, 0.04);
+  --shadow-md: 0 8px 24px rgba(11, 31, 58, 0.08), 0 2px 6px rgba(11, 31, 58, 0.05);
+  --hero-gradient: linear-gradient(135deg, #0b1f3a 0%, #103a52 55%, #0d9488 120%);
+  --font-sans:
+    -apple-system, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --surface: #161819;
-    --border: #2d3136;
-    --muted: #a3acb8;
-    --accent: #6fa0ff;
-    --verified-bg: #10351f;
-    --verified-fg: #7ce0a0;
+    --navy: #0e2340;
+    --navy-soft: #16305a;
+    /* Pale, high-contrast against the dark backgrounds below — not a dark
+       navy shade, since this is used for TEXT here, unlike --navy itself. */
+    --heading: #e8eefc;
+    --teal: #2dd4bf;
+    --teal-dark: #14b8a6;
+    --teal-soft: #0f2e2b;
+    --background: #0a0f18;
+    --foreground: #e7edf5;
+    --surface: #111826;
+    --surface-strong: #182233;
+    --border: #253146;
+    --muted: #93a2b5;
+    --accent: var(--teal);
+    --accent-contrast: #06140f;
+    --verified-bg: #0f2e26;
+    --verified-fg: #5fe0bd;
     --flagged-bg: #3a1a12;
     --flagged-fg: #ff9a78;
     --in-progress-bg: #1f2227;
     --in-progress-fg: #c3cad3;
     --synthetic-bg: #3a2e0a;
     --synthetic-fg: #ffd466;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --hero-gradient: linear-gradient(135deg, #0a0f18 0%, #0e2340 55%, #0b4a44 120%);
   }
 }
 
@@ -50,9 +87,20 @@ body {
   flex-direction: column;
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 * {
@@ -251,16 +299,18 @@ table.caseTable {
 
 .card {
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
   margin-bottom: 1.25rem;
   background: var(--background);
+  box-shadow: var(--shadow-sm);
 }
 
 .cardTitle {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   margin-bottom: 0.75rem;
+  color: var(--heading);
 }
 
 .fieldGrid {
@@ -470,4 +520,705 @@ table.caseTable {
 
 .timelineDetails[open] summary {
   margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+   Product site: navbar, buttons, hero, features, how-it-works, footer
+   ========================================================================== */
+
+.navBar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.navInner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.navWordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--heading);
+  letter-spacing: -0.01em;
+}
+
+.navWordmarkMark {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--navy), var(--teal));
+  flex-shrink: 0;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  list-style: none;
+  flex-wrap: wrap;
+}
+
+.navLink {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.35rem 0.1rem;
+}
+
+.navLink:hover,
+.navLink:focus-visible {
+  color: var(--heading);
+}
+
+.navLink:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.navDashboardLink {
+  /* Fixed white, not --accent-contrast: that variable is calibrated for
+     pairing with --teal (which turns bright in dark mode, needing dark
+     text instead). This button's background is --navy, which stays dark
+     in both themes, so its text should always just be white. */
+  color: #ffffff;
+  background: var(--navy);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+}
+
+.navDashboardLink:hover,
+.navDashboardLink:focus-visible {
+  background: var(--teal-dark);
+  color: var(--accent-contrast);
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--heading);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btnPrimary {
+  background: var(--teal);
+  /* --accent-contrast, not hardcoded white: --teal turns bright in dark
+     mode, where white text would itself be a contrast failure — light
+     on light. --accent-contrast is already calibrated per theme for
+     exactly this pairing (white on light mode's darker teal, near-black
+     on dark mode's brighter teal). */
+  color: var(--accent-contrast);
+  box-shadow: var(--shadow-sm);
+}
+
+.btnPrimary:hover:not(:disabled),
+.btnPrimary:focus-visible {
+  background: var(--teal-dark);
+  box-shadow: var(--shadow-md);
+}
+
+.btnSecondary {
+  background: var(--background);
+  color: var(--heading);
+  border-color: var(--border);
+}
+
+.btnSecondary:hover:not(:disabled),
+.btnSecondary:focus-visible {
+  border-color: var(--heading);
+}
+
+.btnIcon {
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--heading);
+  border-color: var(--border);
+}
+
+.btnGroup {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* --- Hero ----------------------------------------------------------------- */
+
+.hero {
+  background: var(--hero-gradient);
+  color: #ffffff;
+  padding: 4.5rem 1.25rem 5rem;
+}
+
+.heroInner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 3rem;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+}
+
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #bdf4ea;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 1.25rem;
+}
+
+.heroHeadline {
+  font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.25rem;
+}
+
+.heroSubtext {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 34rem;
+  margin-bottom: 2rem;
+}
+
+.heroPreview {
+  background: var(--background);
+  color: var(--foreground);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.heroPreviewLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+
+.heroPreviewRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.heroPreviewRow:last-child {
+  border-bottom: none;
+}
+
+.heroPreviewRow dt {
+  color: var(--muted);
+}
+
+.heroPreviewRow dd {
+  font-weight: 700;
+  text-align: right;
+}
+
+/* --- Section shell -------------------------------------------------------- */
+
+.section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 4.5rem 1.25rem;
+}
+
+.sectionSurface {
+  background: var(--surface);
+}
+
+.sectionHeader {
+  max-width: 42rem;
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+
+.sectionEyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+  margin-bottom: 0.6rem;
+}
+
+.sectionHeadline {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 800;
+  color: var(--heading);
+  letter-spacing: -0.01em;
+  margin-bottom: 0.75rem;
+}
+
+.sectionSubtext {
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* --- Feature grid ----------------------------------------------------- */
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.featureCard {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.featureIcon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 10px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 1.1rem;
+}
+
+.featureTitle {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--heading);
+  margin-bottom: 0.5rem;
+}
+
+.featureText {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* --- How it works ------------------------------------------------------ */
+
+.workflow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.workflowStep {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem 1.1rem;
+  box-shadow: var(--shadow-sm);
+  width: 190px;
+  text-align: center;
+}
+
+.workflowStepIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  margin-bottom: 0.65rem;
+}
+
+.workflowStepTitle {
+  font-weight: 700;
+  color: var(--heading);
+  font-size: 0.92rem;
+  margin-bottom: 0.3rem;
+}
+
+.workflowStepText {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.workflowArrow {
+  display: flex;
+  align-items: center;
+  color: var(--teal);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .workflow {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .workflowArrow {
+    transform: rotate(90deg);
+  }
+}
+
+/* --- CTA band ------------------------------------------------------------ */
+
+.ctaBand {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 20px;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.ctaBand .sectionHeadline {
+  color: #fff;
+}
+
+.ctaBand .sectionSubtext {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* --- Footer --------------------------------------------------------------- */
+
+.siteFooter {
+  border-top: 1px solid var(--border);
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* --- Dashboard summary cards --------------------------------------------- */
+
+.summaryCardRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.summaryCard {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  border-left: 4px solid var(--border);
+}
+
+.summaryCardTotal {
+  border-left-color: var(--navy);
+}
+
+.summaryCardVerified {
+  border-left-color: var(--verified-fg);
+}
+
+.summaryCardFlagged {
+  border-left-color: var(--flagged-fg);
+}
+
+.summaryCardLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+.summaryCardValue {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--heading);
+}
+
+/* --- Agent demo replay --------------------------------------------------- */
+
+.replayShell {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 760px) {
+  .replayShell {
+    grid-template-columns: 1fr;
+  }
+}
+
+.replaySteps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.replayStepButton {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  cursor: pointer;
+  color: var(--foreground);
+}
+
+.replayStepButton:hover,
+.replayStepButton:focus-visible {
+  border-color: var(--teal);
+}
+
+.replayStepButton:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.replayStepButtonActive {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.replayStepIndex {
+  flex-shrink: 0;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: var(--surface-strong);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.replayStepButtonActive .replayStepIndex,
+.replayStepButtonDone .replayStepIndex {
+  background: var(--teal);
+  /* --accent-contrast, not hardcoded white: --teal turns bright in dark
+     mode, where white text would be a contrast failure. */
+  color: var(--accent-contrast);
+}
+
+.replayStepLabel {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.replayStepTool {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.replayControls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.replayProgressTrack {
+  flex: 1;
+  min-width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  overflow: hidden;
+}
+
+.replayProgressFill {
+  height: 100%;
+  background: var(--teal);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.replayProgressLabel {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.replayStage {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  min-height: 220px;
+}
+
+.replayStageEyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--teal-dark);
+  margin-bottom: 0.4rem;
+}
+
+.replayStageTitle {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--heading);
+  margin-bottom: 0.75rem;
+}
+
+.replayStageExplanation {
+  font-size: 0.98rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.replayTranscript {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.replayTranscript p {
+  margin-bottom: 0.4rem;
+}
+
+.simulatedTag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--synthetic-fg);
+  background: var(--synthetic-bg);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  margin-bottom: 0.65rem;
+}
+
+/* --- Demo scenario selector --------------------------------------------- */
+
+.scenarioTabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.scenarioTab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  text-align: left;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  color: var(--foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+.scenarioTab:hover,
+.scenarioTab:focus-visible {
+  border-color: var(--teal);
+}
+
+.scenarioTab:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.scenarioTabActive {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.scenarioTabTitle {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--heading);
+}
+
+.scenarioTabId {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.scenarioDescription {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
 }

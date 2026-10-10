@@ -1,0 +1,33 @@
+{
+  "appt_id": "DEMO-B-REFUSAL",
+  "lines": [
+    {
+      "index": 0,
+      "speaker": "SYSTEM",
+      "text": "Dialing DELTA_UNSUPPORTED to verify benefits for appointment DEMO-B-REFUSAL.",
+      "audio_file": null,
+      "duration_ms": null
+    },
+    {
+      "index": 1,
+      "speaker": "SYSTEM",
+      "text": "On hold for 5 minutes.",
+      "audio_file": null,
+      "duration_ms": null
+    },
+    {
+      "index": 2,
+      "speaker": "AGENT",
+      "text": "Hello, this is an automated assistant calling to verify benefits. This call may be recorded for quality and accuracy.",
+      "audio_file": "/audio/demo-a-success/line-02-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 3,
+      "speaker": "REPRESENTATIVE",
+      "text": "I'm not comfortable speaking with an automated system. Please have someone call back.",
+      "audio_file": "line-03-representative.mp3",
+      "duration_ms": 4872
+    }
+  ]
+}

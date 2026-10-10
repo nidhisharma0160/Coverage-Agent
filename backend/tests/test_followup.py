@@ -39,9 +39,7 @@ class TestEveryCodeProducesAUsableEscalation:
 
 class TestFieldMismatchScopesToDisputedFieldsOnly:
     def test_checklist_mentions_only_disputed_fields(self) -> None:
-        reason = build_checklist(
-            "field_mismatch", {"disputed_fields": ["annual_max_remaining"]}
-        )
+        reason = build_checklist("field_mismatch", {"disputed_fields": ["annual_max_remaining"]})
 
         assert reason.disputed_fields == ["annual_max_remaining"]
         joined = " ".join(reason.checklist).lower()
@@ -131,3 +129,42 @@ class TestUnknownCodeDoesNotCrash:
 
         assert reason.code == "something_nobody_anticipated"
         assert len(reason.checklist) > 0
+
+
+class TestRejectedModelCodeIsPreservedButNeverChangesTheMessageItAppearsIn:
+    """Phase 5C correction: agent.py passes the model's overridden code
+    (and/or its note) through context so the coordinator can see what the
+    model actually said, without it ever changing which tailored message/
+    checklist was selected.
+    """
+
+    def test_rejected_model_code_is_appended_to_a_tailored_message(self) -> None:
+        reason = build_checklist(
+            "rep_refused", {"rejected_model_code": "unsupported_payer_phone_failed"}
+        )
+
+        assert reason.code == "rep_refused"
+        assert "unsupported_payer_phone_failed" in reason.message
+        # The tailored checklist is untouched by the override.
+        assert len(reason.checklist) >= 5
+
+    def test_note_is_appended_to_a_tailored_message(self) -> None:
+        reason = build_checklist("hold_timeout", {"note": "rep said call back tomorrow"})
+
+        assert "call back" in reason.message.lower()
+        assert "rep said call back tomorrow" in reason.message
+
+    def test_no_note_or_rejected_code_leaves_message_unchanged(self) -> None:
+        reason = build_checklist("rep_refused", {})
+        assert reason.message == (
+            "The representative would not continue with an automated caller. Call manually."
+        )
+
+    def test_rejected_model_code_and_note_can_both_be_present(self) -> None:
+        reason = build_checklist(
+            "rejected_member",
+            {"rejected_model_code": "bad_lookup", "note": "double-checked member id"},
+        )
+
+        assert "bad_lookup" in reason.message
+        assert "double-checked member id" in reason.message

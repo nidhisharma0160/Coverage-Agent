@@ -153,9 +153,7 @@ class TestScenarioASuccessfulVerification:
 
 
 class TestScenarioBInsurerRefusal:
-    def test_refusal_produces_flagged_record_with_no_write_back(
-        self, dynamo_table: str
-    ) -> None:
+    def test_refusal_produces_flagged_record_with_no_write_back(self, dynamo_table: str) -> None:
         planner = _bedrock_planner(
             [
                 _tool_use_response("check_eligibility", {}),
@@ -188,9 +186,7 @@ class TestScenarioCConflictingInformation:
     annual_max_remaining ($1000) as $1500 when submitting coverage.
     """
 
-    def test_mismatch_locks_case_and_identifies_disputed_field(
-        self, dynamo_table: str
-    ) -> None:
+    def test_mismatch_locks_case_and_identifies_disputed_field(self, dynamo_table: str) -> None:
         wrong_benefit = dict(COMPLETE_BENEFIT)
         wrong_benefit["annual_max_remaining"] = 1500.0
 

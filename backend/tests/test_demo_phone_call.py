@@ -102,9 +102,7 @@ class TestScenarioThreeInsurerModelDisagreement:
 
 
 class TestPlaybackNeverAffectsOutcome:
-    def test_mock_speech_adapter_renders_full_dialogue_without_errors(
-        self, tmp_path: Path
-    ) -> None:
+    def test_mock_speech_adapter_renders_full_dialogue_without_errors(self, tmp_path: Path) -> None:
         _, phone_client, _ = _run(
             "METLIFE_INCOMPLETE", "DEMO-1", demo._clean_fallback_planner(), tmp_path
         )
@@ -156,7 +154,9 @@ class _AlwaysFailingAudioAdapter(SpeechAdapter):
 
 def _metlife_phone_result() -> PhoneCheckResult:
     brief = ModelBrief(
-        appt_id="A1", payer_id="METLIFE_INCOMPLETE", procedure_codes=["D7140"],
+        appt_id="A1",
+        payer_id="METLIFE_INCOMPLETE",
+        procedure_codes=["D7140"],
         visit_date=date(2026, 10, 12),
     )
     return run_phone_check(brief, SimulatedInsurerLine(PHONE_FIXTURES_DIR))
@@ -173,9 +173,7 @@ class TestPlayAudioFile:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         monkeypatch.setattr(sys, "platform", "darwin")
-        monkeypatch.setattr(
-            subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0)
-        )
+        monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0))
         assert demo.play_audio_file(tmp_path / "x.mp3") is True
 
     def test_returns_false_when_afplay_binary_missing(

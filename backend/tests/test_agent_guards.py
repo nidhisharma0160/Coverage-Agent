@@ -17,6 +17,7 @@ from coverage_agent.agent import (
     CaseState,
     _calc_violation_code,
     _is_benefit_complete,
+    _resolve_escalation_code,
     check_tool_call_guard,
 )
 from coverage_agent.calculator import (
@@ -172,3 +173,70 @@ class TestCalcViolationCode:
 
     def test_unexpected_exception_type_falls_back(self) -> None:
         assert _calc_violation_code(RuntimeError("other")) == "write_record_error"
+
+
+class TestResolveEscalationCodeAuthoritativeFailureWins:
+    """Phase 5C correction: a model-generated escalate code must never
+    override an authoritative upstream failure reason already recorded
+    on CaseState (CLAUDE.md rule 9).
+    """
+
+    def test_phone_failure_overrides_an_invented_model_code(self) -> None:
+        state = fresh_state(phone_failure_code="rep_refused")
+        code, rejected = _resolve_escalation_code("unsupported_payer_phone_failed", state)
+        assert code == "rep_refused"
+        assert rejected == "unsupported_payer_phone_failed"
+
+    def test_phone_failure_overrides_a_different_known_model_code(self) -> None:
+        state = fresh_state(phone_failure_code="ivr_dead_end")
+        code, rejected = _resolve_escalation_code("hold_timeout", state)
+        assert code == "ivr_dead_end"
+        assert rejected == "hold_timeout"
+
+    def test_phone_failure_matching_model_code_is_not_flagged_as_overridden(self) -> None:
+        state = fresh_state(phone_failure_code="rep_refused")
+        code, rejected = _resolve_escalation_code("rep_refused", state)
+        assert code == "rep_refused"
+        assert rejected is None
+
+    def test_locked_mismatch_overrides_any_model_code(self) -> None:
+        state = fresh_state(locked=True)
+        code, rejected = _resolve_escalation_code("payer_disagreement", state)
+        assert code == "field_mismatch"
+        assert rejected == "payer_disagreement"
+
+    def test_rejected_eligibility_overrides_any_model_code(self) -> None:
+        state = fresh_state(eligibility_outcome=EligibilityOutcome.REJECTED)
+        code, rejected = _resolve_escalation_code("member_not_found", state)
+        assert code == "rejected_member"
+        assert rejected == "member_not_found"
+
+    def test_system_only_code_is_never_overridden_by_a_stale_phone_failure(self) -> None:
+        # turn_limit_exceeded/planner_error/agent_error only ever arrive via
+        # run_case's own internal forced calls, never a real model choice —
+        # overriding one with an earlier turn's phone failure would misreport
+        # why the case actually ended.
+        state = fresh_state(phone_failure_code="rep_refused")
+        code, rejected = _resolve_escalation_code("turn_limit_exceeded", state)
+        assert code == "turn_limit_exceeded"
+        assert rejected is None
+
+
+class TestResolveEscalationCodeWithoutUpstreamAuthority:
+    def test_known_model_code_is_trusted_when_nothing_contradicts_it(self) -> None:
+        state = fresh_state()
+        code, rejected = _resolve_escalation_code("coverage_inactive", state)
+        assert code == "coverage_inactive"
+        assert rejected is None
+
+    def test_unknown_model_code_fails_closed_to_safe_fallback(self) -> None:
+        state = fresh_state()
+        code, rejected = _resolve_escalation_code("totally_made_up_reason", state)
+        assert code == "unrecognized_escalation_reason"
+        assert rejected == "totally_made_up_reason"
+
+    def test_no_code_at_all_defaults_to_planner_requested_escalation(self) -> None:
+        state = fresh_state()
+        code, rejected = _resolve_escalation_code(None, state)
+        assert code == "planner_requested_escalation"
+        assert rejected is None

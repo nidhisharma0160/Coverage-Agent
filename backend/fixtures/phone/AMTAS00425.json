@@ -1,0 +1,13 @@
+{
+  "disposition": "ok",
+  "hold_minutes": 6,
+  "call_reference_number": "REF-AMTAS-0001",
+  "limitations_note": "No frequency limitations apply to this procedure.",
+  "fields": {
+    "active": {"value": true},
+    "covered": {"value": true},
+    "coinsurance_percent": {"value": 0.8},
+    "deductible_remaining": {"value": 50.0},
+    "annual_max_remaining": {"value": 1500.0}
+  }
+}

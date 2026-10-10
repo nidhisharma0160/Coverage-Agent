@@ -202,9 +202,7 @@ class TestSimulatedPhoneClient:
 
 class TestDroppedCallRedialsExactlyOnce:
     def test_drop_then_recover_succeeds_after_one_redial(self) -> None:
-        result = run_phone_check(
-            brief("PHONE_DROPPED_RECOVERED"), line("PHONE_DROPPED_RECOVERED")
-        )
+        result = run_phone_check(brief("PHONE_DROPPED_RECOVERED"), line("PHONE_DROPPED_RECOVERED"))
 
         assert result.success is True
         assert result.benefit is not None

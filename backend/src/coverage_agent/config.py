@@ -61,10 +61,35 @@ class Settings(BaseSettings):
     # table_name is unset. Relative to the process's cwd (normally
     # backend/), matching scripts/seed_demo_cases.py's output path.
     demo_data_path: str = "demo_data/cases.json"
+    # Phase 6 public demo deployment: the Next.js origin allowed to call the
+    # read API. Defaults to local dev; the Lambda deployment sets this to
+    # the deployed Amplify Hosting URL via an environment variable, never
+    # hardcoded here.
+    cors_allowed_origin: str = "http://localhost:3000"
+    # Phase 6 public demo deployment: comma-separated allowlist of appt_ids
+    # the public read API will serve, enforced only when public_demo_mode
+    # is True. The public Lambda deployment sets this to exactly the three
+    # approved synthetic scenarios, so even if the demo table ever
+    # accumulated an unexpected extra record, the public API would still
+    # never serve it. Defense in depth on top of (not a replacement for)
+    # using a dedicated, curated demo-only table.
+    public_demo_appt_ids: str = ""
+    # Gates whether public_demo_appt_ids is enforced at all. False
+    # (default, local/offline dev against LocalJSONStore or the real
+    # coverage-agent-cases table) means no filtering — unchanged pre-Phase-6
+    # behavior. The public Lambda deployment sets this True, so an empty or
+    # missing allowlist in that deployment fails closed (serves nothing)
+    # rather than silently falling back to "serve everything" — a blank
+    # PUBLIC_DEMO_APPT_IDS must never mean "no restriction."
+    public_demo_mode: bool = False
 
     @property
     def phone_only_payer_ids(self) -> list[str]:
         return [p.strip() for p in self.phone_only_payers.split(",") if p.strip()]
+
+    @property
+    def public_demo_appt_id_list(self) -> list[str]:
+        return [a.strip() for a in self.public_demo_appt_ids.split(",") if a.strip()]
 
 
 def get_settings() -> Settings:

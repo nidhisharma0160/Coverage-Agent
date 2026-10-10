@@ -13,7 +13,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from coverage_agent.api.main import app, get_store
-from coverage_agent.config import Settings
+from coverage_agent.config import Settings, get_settings
 from coverage_agent.models import (
     CaseRecord,
     CaseStatus,
@@ -144,6 +144,94 @@ class TestGetStoreSelection:
         store = get_store(settings)
         assert isinstance(store, DynamoDBStore)
         assert store.table_name == "some-table"
+
+
+class TestPublicDemoAllowlist:
+    """Phase 6 public demo deployment: when public_demo_mode is True,
+    public_demo_appt_ids restricts the read API to exactly the approved
+    synthetic scenarios, even if the configured Store ever contained more
+    than that (defense in depth on top of using a dedicated, curated demo
+    table). public_demo_mode defaults False — already covered by every
+    other test in this file — so local/offline usage is unaffected.
+    """
+
+    def _client_with_allowlist(self, store: LocalJSONStore, appt_ids: str) -> TestClient:
+        app.dependency_overrides[get_store] = lambda: store
+        app.dependency_overrides[get_settings] = lambda: Settings(
+            public_demo_mode=True, public_demo_appt_ids=appt_ids
+        )
+        return TestClient(app)
+
+    def test_list_cases_excludes_non_allowlisted_records(self, tmp_path: Path) -> None:
+        store = _store(tmp_path)
+        store.put(make_verified_record("DEMO-A-SUCCESS", "2026-01-01T00:00:00+00:00"))
+        store.put(make_flagged_record("E2E-LIVE-D-abc123", "2026-02-01T00:00:00+00:00"))
+        client = self._client_with_allowlist(store, "DEMO-A-SUCCESS,DEMO-B-REFUSAL")
+
+        response = client.get("/cases")
+
+        assert response.status_code == 200
+        assert [c["appt_id"] for c in response.json()] == ["DEMO-A-SUCCESS"]
+        app.dependency_overrides.clear()
+
+    def test_get_case_detail_404s_for_a_non_allowlisted_appt_id(self, tmp_path: Path) -> None:
+        store = _store(tmp_path)
+        store.put(make_verified_record("E2E-LIVE-D-abc123", "2026-01-01T00:00:00+00:00"))
+        client = self._client_with_allowlist(store, "DEMO-A-SUCCESS")
+
+        response = client.get("/cases/E2E-LIVE-D-abc123")
+
+        assert response.status_code == 404
+        app.dependency_overrides.clear()
+
+    def test_get_case_detail_still_serves_an_allowlisted_appt_id(self, tmp_path: Path) -> None:
+        store = _store(tmp_path)
+        store.put(make_verified_record("DEMO-A-SUCCESS", "2026-01-01T00:00:00+00:00"))
+        client = self._client_with_allowlist(store, "DEMO-A-SUCCESS")
+
+        response = client.get("/cases/DEMO-A-SUCCESS")
+
+        assert response.status_code == 200
+        app.dependency_overrides.clear()
+
+    def test_missing_allowlist_in_public_demo_mode_fails_closed_to_nothing(
+        self, tmp_path: Path
+    ) -> None:
+        """The exact gap a misconfigured deploy (env var omitted/blank)
+        must not fall into: public_demo_mode=True with an empty allowlist
+        must expose zero records, never fall back to 'no restriction.'
+        """
+        store = _store(tmp_path)
+        store.put(make_verified_record("DEMO-A-SUCCESS", "2026-01-01T00:00:00+00:00"))
+        store.put(make_flagged_record("DEMO-B-REFUSAL", "2026-02-01T00:00:00+00:00"))
+        client = self._client_with_allowlist(store, "")
+
+        list_response = client.get("/cases")
+        detail_response = client.get("/cases/DEMO-A-SUCCESS")
+
+        assert list_response.status_code == 200
+        assert list_response.json() == []
+        assert detail_response.status_code == 404
+        app.dependency_overrides.clear()
+
+
+class TestNoInternalExceptionDetailLeaksToClients:
+    def test_unhandled_store_exception_returns_generic_500_not_a_traceback(
+        self, tmp_path: Path
+    ) -> None:
+        class _ExplodingStore(LocalJSONStore):
+            def list_all(self) -> list[CaseRecord]:
+                raise RuntimeError("super-secret-internal-detail: table=coverage-agent-cases")
+
+        app.dependency_overrides[get_store] = lambda: _ExplodingStore(str(tmp_path / "x.json"))
+        client = TestClient(app, raise_server_exceptions=False)
+
+        response = client.get("/cases")
+
+        assert response.status_code == 500
+        assert "super-secret-internal-detail" not in response.text
+        assert "coverage-agent-cases" not in response.text
+        app.dependency_overrides.clear()
 
 
 class TestNoPhiInApiResponses:

@@ -24,6 +24,18 @@ confirm a number with confidence, it stops and hands the case to the
 coordinator with a plain-language explanation of what's still unresolved,
 instead of guessing.
 
+## Live demo
+
+**https://main.d267yjufjz1jg9.amplifyapp.com/demo/** — a three-scenario replay
+of real, recorded case records (one successful verification, one insurer
+refusal, one model/payer field mismatch), with synchronized narrated audio for
+the phone-call step. Each scenario clearly states it's a **replay of a
+recorded run, not a live agent invocation** — this public deployment cannot
+call Bedrock, Stedi, or Polly, and has no write path (see
+`infra/README.md`). It is a separate, much smaller thing than the production
+pipeline described later in this README — see "What's implemented vs. what's
+planned."
+
 ## How it works
 
 For each case, an agent loop (`backend/src/coverage_agent/agent.py`) asks a
@@ -112,7 +124,8 @@ agent loop itself never depends on a concrete AWS or HTTP client:
 
 ## What's implemented vs. what's planned
 
-**Implemented and tested today (through Phase 5B.1):**
+**Implemented and tested today** (108 backend tests passing, 100% branch
+coverage on `calculator.py`/`validator.py`, 113 frontend tests passing):
 
 - Case data model, agent loop, and all of the safety-guard logic described
   above (`calculator.py`, `validator.py`, the guard logic in `agent.py`)
@@ -120,31 +133,38 @@ agent loop itself never depends on a concrete AWS or HTTP client:
   misheard-number correction via read-back, and rep refusal — all under test
 - Live Stedi integration (real electronic eligibility calls, test-mode key)
 - Live Amazon Bedrock integration (`BedrockPlanner`, real tool-use calls) —
-  note: this currently requires an AWS account with Bedrock model access
-  granted; it has not run end-to-end against the real Bedrock API in every
-  environment due to an account-level entitlement step, though the code
-  path, tests, and `OfflinePlanner` fallback are all in place
+  note: this requires an AWS account with Bedrock model access granted; the
+  code path, tests, and `OfflinePlanner` fallback are all in place, but it
+  has not been run end-to-end against the real Bedrock API in every
+  environment due to an account-level entitlement step
 - DynamoDB-backed persistence (`DynamoDBStore`), with `LocalJSONStore` as the
   no-AWS-needed default
 - A FastAPI read API (`/health`, `/cases`, `/cases/{appt_id}`) over
   whichever `Store` is configured
 - A Next.js dashboard that reads from that API: a case list, a per-case
-  detail view (eligibility outcome, phone transcript if one happened, the
-  agent's tool-call trace, verified benefit fields, a patient estimate when
-  one was actually computed — always labeled "SYNTHETIC DEMO ESTIMATE" — and
-  an escalation checklist when a case is flagged). The dashboard has no
-  write path at all: it never calls Bedrock, Stedi, or the practice system,
-  and never computes a dollar amount itself.
+  detail view, and `/demo` — a three-scenario replay of recorded cases with
+  Polly-narrated audio (see the frontend's `README.md`). No write path at
+  all: it never calls Bedrock, Stedi, or the practice system at request
+  time, and never computes a dollar amount itself.
 - A mock practice-management system with retry/backoff, including a
   simulated-outage path that flags "enter manually" instead of silently
   dropping a verified case
+- **Deployed to AWS, but only as a read-only public demo, not the production
+  pipeline** — a small CDK stack (`infra/`) provisions a `coverage-agent-
+  demo-public` DynamoDB table (exactly 3 synthetic records), a Lambda running
+  the same FastAPI app behind an API Gateway HTTP API, and the Next.js
+  dashboard as a static export on AWS Amplify Hosting. See the Live demo
+  link above and `infra/README.md` for exactly what this does and doesn't
+  expose — it structurally cannot invoke Bedrock, Stedi, or Polly, and has
+  no write path.
 
-**Not yet built — planned, but not deployed anywhere:**
+**Not yet built:**
 
-- AWS infrastructure (`infra/`): the ECS Fargate task, the weekly
-  EventBridge Scheduler rule, the real DynamoDB table and Secrets Manager
-  secret this would run against in production, and CloudWatch alarms. The
-  CDK app itself has not been started.
+- The production pipeline from `docs/ARCHITECTURE.md` — ECS Fargate task,
+  weekly EventBridge Scheduler rule, Secrets Manager, CloudWatch alarms,
+  running the live agent unattended against real Bedrock/Stedi/DynamoDB.
+  This is a different, much larger thing than the deployed public demo
+  above; don't confuse the two (see `docs/IMPLEMENTATION_PLAN.md` Phase 6).
 - Real telephony (an actual phone call to a real insurer) — today's phone
   tier is a realistic simulation (`phone/simulated_line.py`), not a live
   call. `phone/connect_line.py` is an intentionally unimplemented
@@ -265,8 +285,9 @@ belong to.
 | `docs/RISKS.md` | Technical risks and mitigations |
 | `CLAUDE.md` | Coding standards, security constraints, testing requirements |
 | `backend/` | Python 3.12 agent core, FastAPI read API, mock practice-management system |
-| `frontend/` | Next.js + TypeScript read-only coordinator dashboard |
-| `infra/` | AWS CDK app — not started yet |
+| `frontend/` | Next.js + TypeScript read-only coordinator dashboard + public `/demo` replay — see `frontend/README.md` |
+| `infra/` | AWS CDK app — deployed, but only the read-only public demo stack. The production ECS/EventBridge pipeline is not built |
+| `infra/README.md` | What's deployed, its security boundaries, and the manual deployment process |
 
 ## Safety rules this project will not compromise on
 

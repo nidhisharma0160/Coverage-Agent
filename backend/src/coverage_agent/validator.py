@@ -154,9 +154,7 @@ def extract_authoritative(
 
     for item in items:
         if not isinstance(item, dict) or "code" not in item:
-            raise MalformedPayerResponseError(
-                f"benefitsInformation item missing 'code': {item!r}"
-            )
+            raise MalformedPayerResponseError(f"benefitsInformation item missing 'code': {item!r}")
         if not _item_applies(item, procedure_code_set):
             continue
 
@@ -228,9 +226,7 @@ def extract_authoritative_from_phone(rep_confirmed: dict[str, Any]) -> Authorita
     yet — the phone read-back state machine that produces rep_confirmed data
     is Phase 2 scope (phone/verifier.py).
     """
-    raise NotImplementedError(
-        "extract_authoritative_from_phone is not implemented yet (Phase 2)"
-    )
+    raise NotImplementedError("extract_authoritative_from_phone is not implemented yet (Phase 2)")
 
 
 _COMPARABLE_FIELDS = (

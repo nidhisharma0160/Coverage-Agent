@@ -157,9 +157,7 @@ class TestUnknownValuesNeverSilentlyBecomeZeroOrFalse:
 
     def test_absence_of_exclusion_code_does_not_imply_covered_true(self) -> None:
         # The exact bug this review was triggered by.
-        benefit = extract_authoritative(
-            {"benefitsInformation": [{"code": "1"}]}, ["D7140"]
-        )
+        benefit = extract_authoritative({"benefitsInformation": [{"code": "1"}]}, ["D7140"])
 
         assert benefit.covered is None
         assert benefit.covered is not True
@@ -210,9 +208,7 @@ class TestSyntheticEstimateSafetyGate:
     no path to influence it.
     """
 
-    def test_synthetic_demo_case_can_use_the_simplified_calculation(
-        self, tmp_path: Path
-    ) -> None:
+    def test_synthetic_demo_case_can_use_the_simplified_calculation(self, tmp_path: Path) -> None:
         pm_client = InMemoryPMClient()
         planner = ScriptedPlanner(
             [
@@ -262,9 +258,7 @@ class TestSyntheticEstimateSafetyGate:
                 PlannedToolCall(ToolName.PHONE_INSURER, {}),
                 PlannedToolCall(ToolName.SUBMIT_COVERAGE, dict(MATCHING_SUBMIT_ARGS)),
                 PlannedToolCall(ToolName.WRITE_RECORD, {}),
-                PlannedToolCall(
-                    ToolName.ESCALATE, {"code": "missing_verified_allowed_amount"}
-                ),
+                PlannedToolCall(ToolName.ESCALATE, {"code": "missing_verified_allowed_amount"}),
             ]
         )
         agent = make_agent(
@@ -286,9 +280,7 @@ class TestSyntheticEstimateSafetyGate:
         assert record.status == CaseStatus.FLAGGED
         assert record.patient_portion is None
         assert pm_client.written == []
-        assert any(
-            "missing_verified_allowed_amount" in t.outcome_summary for t in record.trace
-        )
+        assert any("missing_verified_allowed_amount" in t.outcome_summary for t in record.trace)
         assert record.escalation is not None
         assert record.escalation.code == "missing_verified_allowed_amount"
 
@@ -366,9 +358,7 @@ class TestSyntheticEstimateSafetyGate:
             [
                 PlannedToolCall(ToolName.CHECK_ELIGIBILITY, {}),
                 PlannedToolCall(ToolName.PHONE_INSURER, {}),
-                PlannedToolCall(
-                    ToolName.SUBMIT_COVERAGE, {**MATCHING_SUBMIT_ARGS, **smuggled}
-                ),
+                PlannedToolCall(ToolName.SUBMIT_COVERAGE, {**MATCHING_SUBMIT_ARGS, **smuggled}),
                 PlannedToolCall(ToolName.WRITE_RECORD, {}),
                 PlannedToolCall(ToolName.ESCALATE, dict(smuggled)),
             ]

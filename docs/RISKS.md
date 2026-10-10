@@ -1,7 +1,14 @@
 # Coverage Agent — Technical Risks
 
-Status: pre-implementation. These are risks to the plan in `IMPLEMENTATION_PLAN.md`,
-not retrospective issues — nothing has been built yet to have failed.
+Status: most of the plan in `IMPLEMENTATION_PLAN.md` through Phase 5/7/9 is now
+built (see that file's checkboxes); the risks and mitigations below were
+written forward-looking and have, in practice, mostly held — e.g. risk #5
+(safety-guard bypass) is why the guard layer has dedicated tests against a
+misbehaving fake planner, and risk #6 (secrets/data handling) is why no real
+credential has ever entered git history (verified before each push). Risk #7's
+"offline path is a complete fallback" held true: the production ECS/EventBridge
+pipeline (Phase 6) was never built, and the public demo instead ships a
+read-only, pre-recorded 3-scenario surface — see `infra/README.md`.
 
 ## 1. Stedi response parsing (highest risk — flagged explicitly in spec §9)
 **Risk:** Stedi's 271 response is a flat `benefitsInformation` array where payers

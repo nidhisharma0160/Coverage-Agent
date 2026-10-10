@@ -9,6 +9,15 @@ Store selection mirrors ARCHITECTURE.md's documented config contract
 name is configured, so running/previewing this API never requires AWS
 credentials by default.
 
+Phase 6 (public demo deployment, lambda_handler.py) runs this exact `app`
+object unmodified behind Mangum — no separate "public" API exists, so
+there is only ever one read-API code path to audit. Two settings-driven
+behaviors matter only in that deployment: `cors_allowed_origin` (restricts
+the browser origin allowed to call this API — defaults to local dev) and
+`public_demo_mode`/`public_demo_appt_id_list` (an allowlist filter, off by
+default so local dev/offline usage is completely unaffected; when on, an
+empty allowlist fails closed to "serve nothing", never "serve everything").
+
 `# noqa: B008` on Depends(...) defaults below: this is FastAPI's own
 documented dependency-injection pattern, not the mutable-default-argument
 bug bugbear's B008 otherwise correctly catches.
@@ -25,11 +34,13 @@ from coverage_agent.store import DynamoDBStore, LocalJSONStore, Store
 
 app = FastAPI(title="Coverage Agent API", version="0.0.0")
 
-# Local dev only: the Next.js dashboard runs on localhost:3000 by default.
 # Read-only API — GET only, no mutating methods are exposed at all.
+# allow_origins is a single configured origin (never "*"): local dev
+# default is localhost:3000; the Lambda deployment sets CORS_ALLOWED_ORIGIN
+# to the deployed Amplify Hosting URL.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[get_settings().cors_allowed_origin],
     allow_methods=["GET"],
     allow_headers=["*"],
 )
@@ -45,14 +56,25 @@ def get_store(settings: Settings = Depends(get_settings)) -> Store:  # noqa: B00
     return LocalJSONStore(settings.demo_data_path)
 
 
+def _allowed(appt_id: str, settings: Settings) -> bool:
+    if not settings.public_demo_mode:
+        return True
+    # Fail closed: in public demo mode, a missing/empty allowlist serves
+    # nothing, never "no restriction" — the inverse of the local-dev default.
+    return appt_id in settings.public_demo_appt_id_list
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
 @app.get("/cases", response_model=list[CaseRecord])
-def list_cases(store: Store = Depends(get_store)) -> list[CaseRecord]:  # noqa: B008
-    records = store.list_all()
+def list_cases(
+    store: Store = Depends(get_store),  # noqa: B008
+    settings: Settings = Depends(get_settings),  # noqa: B008
+) -> list[CaseRecord]:
+    records = [r for r in store.list_all() if _allowed(r.appt_id, settings)]
     return sorted(
         records,
         key=lambda r: r.updated_at.isoformat() if r.updated_at else "",
@@ -61,8 +83,12 @@ def list_cases(store: Store = Depends(get_store)) -> list[CaseRecord]:  # noqa: 
 
 
 @app.get("/cases/{appt_id}", response_model=CaseRecord)
-def get_case(appt_id: str, store: Store = Depends(get_store)) -> CaseRecord:  # noqa: B008
-    record = store.get(appt_id)
+def get_case(
+    appt_id: str,
+    store: Store = Depends(get_store),  # noqa: B008
+    settings: Settings = Depends(get_settings),  # noqa: B008
+) -> CaseRecord:
+    record = store.get(appt_id) if _allowed(appt_id, settings) else None
     if record is None:
         raise HTTPException(status_code=404, detail=f"No case found for appt_id={appt_id!r}")
     return record

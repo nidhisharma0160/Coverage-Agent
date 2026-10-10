@@ -1,58 +1,34 @@
-"use client";
+import Link from "next/link";
+import { Hero } from "@/components/Hero";
+import { FeatureGrid } from "@/components/FeatureGrid";
+import { HowItWorks } from "@/components/HowItWorks";
 
-import { useEffect, useState } from "react";
-import { fetchCases, ApiError } from "@/lib/api";
-import type { CaseRecord } from "@/lib/types";
-import { CaseListTable } from "@/components/CaseListTable";
-import { ScenarioSelector } from "@/components/ScenarioSelector";
-import { LoadingState, EmptyState, ErrorState } from "@/components/StateBlocks";
-
-export default function HomePage() {
-  const [cases, setCases] = useState<CaseRecord[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchCases()
-      .then((data) => {
-        if (!cancelled) setCases(data);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(
-          err instanceof ApiError ? err.message : "Failed to load cases.",
-        );
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
+export default function MarketingHomePage() {
   return (
-    <main className="page">
-      <header className="pageHeader">
-        <h1 className="pageTitle">Coverage Agent — Case Dashboard</h1>
-        <p className="pageSubtitle">
-          Read-only view of dental benefit verification cases.
-        </p>
-      </header>
-
-      <p className="demoBanner">
-        Demo mode: all cases shown here use synthetic fixtures and
-        simulated phone verification — never a real patient, real payer,
-        or real phone call. Use a scenario below to jump straight to one.
-      </p>
-
-      <ScenarioSelector />
-
-      {error && <ErrorState message={error} />}
-      {!error && cases === null && <LoadingState label="Loading cases…" />}
-      {!error && cases !== null && cases.length === 0 && (
-        <EmptyState label="No cases found. Run scripts/seed_demo_cases.py to generate the three demo scenarios." />
-      )}
-      {!error && cases !== null && cases.length > 0 && (
-        <CaseListTable cases={cases} />
-      )}
+    <main>
+      <Hero />
+      <FeatureGrid />
+      <HowItWorks />
+      <section className="section">
+        <div className="ctaBand">
+          <h2 className="sectionHeadline">See it run</h2>
+          <p className="sectionSubtext">
+            Watch a replay of a real, verified Coverage Agent execution, or
+            browse the read-only case dashboard.
+          </p>
+          <div
+            className="btnGroup"
+            style={{ justifyContent: "center", marginTop: "1.5rem" }}
+          >
+            <Link href="/demo" className="btn btnPrimary">
+              Watch Agent Demo
+            </Link>
+            <Link href="/dashboard" className="btn btnSecondary">
+              Explore Dashboard
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

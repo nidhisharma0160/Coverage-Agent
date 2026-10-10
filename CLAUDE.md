@@ -4,14 +4,38 @@ Guidance for Claude Code (and any engineer) working in this repository.
 
 ## Project status
 
-**Nothing in this product is implemented yet.** `docs/coverageagentSPEC.md` is a
-planning document from before this repository existed; its "Built", "Done", and
-"tested" language describes assumptions, not actual state here. Treat every
-component — Stedi client, Bedrock planner, phone simulation, calculator, validator,
-store, PM write-back, infra — as unimplemented until you have personally written
-and tested it in this repo. Follow `docs/IMPLEMENTATION_PLAN.md`'s phase gating:
-do not jump ahead to a later phase's scope while an earlier phase's acceptance
-criteria are unmet.
+`docs/coverageagentSPEC.md` is a planning document from before this repository
+existed; treat its "Built"/"Done"/"tested" language as aspirational unless this
+file or `docs/IMPLEMENTATION_PLAN.md` says otherwise. As of the current state of
+this repo:
+
+**Implemented and under test** (backend, `backend/src/coverage_agent/`):
+Stedi client (live test-mode calls + fixtures), Bedrock planner (live tool-use
+calls, requires Bedrock model access on the AWS account) + offline deterministic
+planner, simulated phone tier (hold timeouts, dropped-call redial, misheard-number
+read-back, rep refusal — all per spec §11), `calculator.py`/`validator.py` and the
+`agent.py` guard layer, DynamoDB + local-JSON store, mock practice-management
+system with retry/backoff, and a FastAPI read API.
+
+**Deployed to AWS, but as a read-only public DEMO, not the production pipeline**:
+`infra/` is a CDK stack (`CoverageAgentDashboardStack`) that deploys a separate
+`coverage-agent-demo-public` DynamoDB table (exactly 3 synthetic, recorded case
+records — see `infra/README.md`), a Lambda (the same FastAPI app via Mangum)
+behind an API Gateway HTTP API, and a Next.js static export on AWS Amplify
+Hosting — including `/demo`, a step-by-step replay of those 3 recorded cases with
+Polly-narrated audio for the phone-call steps. This stack cannot invoke Bedrock,
+Stedi, or Polly at request time, and has no write path — see `infra/README.md`
+for exactly what it does and doesn't expose. **This is not** the ECS
+Fargate + EventBridge Scheduler production pipeline that
+`docs/ARCHITECTURE.md`/`docs/IMPLEMENTATION_PLAN.md` Phase 6 describes — that
+pipeline (running the live agent on a schedule against real Bedrock/Stedi/
+DynamoDB) has not been built. The private `coverage-agent-cases` table referenced
+elsewhere is for that pipeline and is never touched by anything in `infra/`.
+
+Follow `docs/IMPLEMENTATION_PLAN.md`'s phase gating for anything not covered
+above: do not jump ahead to a later phase's scope while an earlier phase's
+acceptance criteria are unmet, and don't assume a component works until you've
+personally verified it in this repo.
 
 ## Non-negotiable safety rules
 

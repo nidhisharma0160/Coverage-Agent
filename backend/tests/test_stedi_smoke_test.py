@@ -24,10 +24,19 @@ _ENV_VARS = ("STEDI_API_KEY", "STEDI_TEST_MODE", "STEDI_BASE_URL", "CLINIC_NPI",
 
 
 @pytest.fixture(autouse=True)
-def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
+def _clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Never let ambient shell/.env state leak into these gate tests —
     each test sets exactly the env it needs.
+
+    delenv alone only clears os.environ; Settings also reads backend/.env
+    (pydantic-settings' env_file, resolved relative to cwd), so a
+    developer's real local .env — created for actual live-integration use
+    per CLAUDE.md, not a test artifact — would otherwise leak its
+    STEDI_API_KEY/STEDI_TEST_MODE values straight past delenv and into
+    these gate tests. chdir to an empty tmp_path makes that resolve to a
+    nonexistent file, so these tests see only what they explicitly set.
     """
+    monkeypatch.chdir(tmp_path)
     for var in _ENV_VARS:
         monkeypatch.delenv(var, raising=False)
 
@@ -41,9 +50,7 @@ class TestTestModeGateFailsClosed:
         assert smoke.main() == 1
         assert "STEDI_TEST_MODE" in capsys.readouterr().err
 
-    def test_refuses_when_test_mode_explicitly_false(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_refuses_when_test_mode_explicitly_false(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("STEDI_API_KEY", "irrelevant-for-this-test")
         monkeypatch.setenv("STEDI_TEST_MODE", "false")
 

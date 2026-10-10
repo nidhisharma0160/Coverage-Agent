@@ -17,6 +17,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import Any
 
+from coverage_agent.followup import MODEL_SELECTABLE_ESCALATION_CODES
 from coverage_agent.models import ModelBrief, ToolName
 
 logger = logging.getLogger(__name__)
@@ -126,8 +127,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
         "toolSpec": {
             "name": ToolName.CHECK_ELIGIBILITY.value,
             "description": (
-                "Check electronic eligibility (Stedi 270/271) for this case. "
-                "Takes no arguments."
+                "Check electronic eligibility (Stedi 270/271) for this case. Takes no arguments."
             ),
             "inputSchema": _EMPTY_INPUT_SCHEMA,
         }
@@ -183,7 +183,18 @@ TOOL_SPECS: list[dict[str, Any]] = [
                 "json": {
                     "type": "object",
                     "properties": {
-                        "code": {"type": "string"},
+                        # enum is a hint to Bedrock, not the enforcement
+                        # mechanism — agent.py's _resolve_escalation_code
+                        # is the authoritative check and never trusts a
+                        # model-supplied code on its own when an upstream
+                        # failure reason (phone/eligibility/validator)
+                        # already exists. A code outside this list is
+                        # never a crash: it fails closed to a generic
+                        # fallback (see followup.UNRECOGNIZED_ESCALATION_CODE).
+                        "code": {
+                            "type": "string",
+                            "enum": sorted(MODEL_SELECTABLE_ESCALATION_CODES),
+                        },
                         "note": {"type": "string"},
                         "missing_fields": {"type": "array", "items": {"type": "string"}},
                     },

@@ -1,0 +1,209 @@
+{
+  "appt_id": "DEMO-C-CONFLICT",
+  "_note": "DEMO-C-CONFLICT's persisted transcript is byte-identical to DEMO-A-SUCCESS's except line 0 (which only names the appt id/payer and is a SYSTEM line, never synthesized). Every spoken line below reuses DEMO-A-SUCCESS's existing MP3s rather than resynthesizing identical dialogue.",
+  "lines": [
+    {
+      "index": 0,
+      "speaker": "SYSTEM",
+      "text": "Dialing METLIFE_INCOMPLETE to verify benefits for appointment DEMO-C-CONFLICT.",
+      "audio_file": null,
+      "duration_ms": null
+    },
+    {
+      "index": 1,
+      "speaker": "SYSTEM",
+      "text": "On hold for 8 minutes.",
+      "audio_file": null,
+      "duration_ms": null
+    },
+    {
+      "index": 2,
+      "speaker": "AGENT",
+      "text": "Hello, this is an automated assistant calling to verify benefits. This call may be recorded for quality and accuracy.",
+      "audio_file": "/audio/demo-a-success/line-02-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 3,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, go ahead.",
+      "audio_file": "/audio/demo-a-success/line-03-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 4,
+      "speaker": "AGENT",
+      "text": "Is the plan active for this patient?",
+      "audio_file": "/audio/demo-a-success/line-04-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 5,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, the plan is active.",
+      "audio_file": "/audio/demo-a-success/line-05-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 6,
+      "speaker": "AGENT",
+      "text": "To confirm, the plan is active. Is that correct?",
+      "audio_file": "/audio/demo-a-success/line-06-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 7,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, that's correct.",
+      "audio_file": "/audio/demo-a-success/line-07-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 8,
+      "speaker": "AGENT",
+      "text": "Is the procedure covered under this plan?",
+      "audio_file": "/audio/demo-a-success/line-08-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 9,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, the procedure is covered.",
+      "audio_file": "/audio/demo-a-success/line-09-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 10,
+      "speaker": "AGENT",
+      "text": "To confirm, the procedure is covered. Is that correct?",
+      "audio_file": "/audio/demo-a-success/line-10-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 11,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, that's correct.",
+      "audio_file": "/audio/demo-a-success/line-11-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 12,
+      "speaker": "AGENT",
+      "text": "What is the remaining deductible?",
+      "audio_file": "/audio/demo-a-success/line-12-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 13,
+      "speaker": "REPRESENTATIVE",
+      "text": "The remaining deductible is $50.00.",
+      "audio_file": "/audio/demo-a-success/line-13-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 14,
+      "speaker": "AGENT",
+      "text": "To confirm, deductible remaining is $50.00. Is that correct?",
+      "audio_file": "/audio/demo-a-success/line-14-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 15,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, that's correct.",
+      "audio_file": "/audio/demo-a-success/line-15-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 16,
+      "speaker": "AGENT",
+      "text": "What percent of the allowed amount does the plan pay (coinsurance)?",
+      "audio_file": "/audio/demo-a-success/line-16-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 17,
+      "speaker": "REPRESENTATIVE",
+      "text": "The plan pays 80% for this procedure.",
+      "audio_file": "/audio/demo-a-success/line-17-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 18,
+      "speaker": "AGENT",
+      "text": "To confirm, coinsurance percent is 80 percent. Is that correct?",
+      "audio_file": "/audio/demo-a-success/line-18-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 19,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, that's correct.",
+      "audio_file": "/audio/demo-a-success/line-19-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 20,
+      "speaker": "AGENT",
+      "text": "What is the remaining annual maximum?",
+      "audio_file": "/audio/demo-a-success/line-20-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 21,
+      "speaker": "REPRESENTATIVE",
+      "text": "The remaining annual maximum is $1000.00.",
+      "audio_file": "/audio/demo-a-success/line-21-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 22,
+      "speaker": "AGENT",
+      "text": "To confirm, annual max remaining is $1000.00. Is that correct?",
+      "audio_file": "/audio/demo-a-success/line-22-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 23,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, that's correct.",
+      "audio_file": "/audio/demo-a-success/line-23-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 24,
+      "speaker": "AGENT",
+      "text": "Are there any limitations I should be aware of?",
+      "audio_file": "/audio/demo-a-success/line-24-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 25,
+      "speaker": "REPRESENTATIVE",
+      "text": "No frequency limitations apply to this procedure.",
+      "audio_file": "/audio/demo-a-success/line-25-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 26,
+      "speaker": "AGENT",
+      "text": "Could I get a reference number for this call?",
+      "audio_file": "/audio/demo-a-success/line-26-agent.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 27,
+      "speaker": "REPRESENTATIVE",
+      "text": "Yes, it's REF-METLIFE-0001.",
+      "audio_file": "/audio/demo-a-success/line-27-representative.mp3",
+      "duration_ms": null
+    },
+    {
+      "index": 28,
+      "speaker": "AGENT",
+      "text": "Thank you for your time. Goodbye.",
+      "audio_file": "/audio/demo-a-success/line-28-agent.mp3",
+      "duration_ms": null
+    }
+  ]
+}

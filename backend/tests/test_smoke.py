@@ -6,6 +6,7 @@ on purpose — that starts in Phase 1 (docs/IMPLEMENTATION_PLAN.md).
 from __future__ import annotations
 
 import importlib
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -35,7 +36,12 @@ def test_module_imports(module_name: str) -> None:
     importlib.import_module(module_name)
 
 
-def test_settings_load_with_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_settings_load_with_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # chdir so a developer's real local backend/.env (created for actual
+    # live-integration use per CLAUDE.md) can't leak its values past
+    # delenv — pydantic-settings' env_file is a second source delenv alone
+    # doesn't touch.
+    monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("STEDI_API_KEY", raising=False)
     from coverage_agent.config import get_settings
 
@@ -78,7 +84,5 @@ def test_write_record_tool_never_carries_an_amount() -> None:
     """
     from coverage_agent.models import BenefitReading
 
-    amount_like = {
-        name for name in BenefitReading.model_fields if "amount" in name.lower()
-    }
+    amount_like = {name for name in BenefitReading.model_fields if "amount" in name.lower()}
     assert amount_like == set()

@@ -36,4 +36,27 @@ describe("VerifiedBenefitPanel", () => {
 
     expect(screen.getByText("$15.00")).toBeInTheDocument();
   });
+
+  it("renders a genuine 0% coinsurance as 0%, never as Unknown", () => {
+    const benefit = {
+      ...makeVerifiedCase().verified_benefit!,
+      coinsurance_percent: "0",
+    };
+    render(<VerifiedBenefitPanel benefit={benefit} />);
+
+    expect(screen.getByText("0%")).toBeInTheDocument();
+  });
+
+  it("renders a genuine $0.00 deductible/annual-max/copay, never as Unknown", () => {
+    const benefit = {
+      ...makeVerifiedCase().verified_benefit!,
+      deductible_remaining: "0.00",
+      annual_max_remaining: "0.00",
+      copay: "0.00",
+    };
+    render(<VerifiedBenefitPanel benefit={benefit} />);
+
+    expect(screen.getAllByText("$0.00")).toHaveLength(3);
+    expect(screen.queryByText("Unknown")).not.toBeInTheDocument();
+  });
 });

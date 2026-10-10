@@ -193,5 +193,3 @@ class TestFallbackIsSafe:
         call = planner.next_action(ctx(history))
 
         assert call.tool == ToolName.ESCALATE
-
-

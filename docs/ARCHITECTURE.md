@@ -1,8 +1,14 @@
 # Coverage Agent — Architecture
 
-Status: **design only**. Nothing described here is deployed. See
-`IMPLEMENTATION_PLAN.md` for the phase in which each piece gets built and the
-phase in which it gets deployed — those are different phases on purpose.
+Status: this is the **target production architecture** (§1 below) — the
+scheduled, ECS Fargate + EventBridge pipeline running the live agent against
+real Bedrock/Stedi/DynamoDB. **It has not been deployed.** The agent core
+itself (§2.1) is built and tested (see `docs/IMPLEMENTATION_PLAN.md`'s
+checkboxes for exactly which parts). What *is* deployed to AWS today is a much
+smaller, separate thing: a read-only public demo (DynamoDB + Lambda/API Gateway
++ Amplify-hosted Next.js dashboard, covering 3 synthetic recorded cases) — see
+`infra/README.md`. Don't confuse the two; the demo deployment satisfies none of
+this document's §1 diagram.
 
 ## 1. System context
 
@@ -92,12 +98,21 @@ module whatsoever. The runnable demo is `backend/scripts/demo_phone_call.py`.
 - `api/` — FastAPI app exposing read endpoints over case records/exceptions for the
   dashboard and for manual inspection during development.
 
-### 2.2 Frontend (`frontend/`, Next.js + TypeScript) — later phase
-Thin dashboard consuming the FastAPI read API: a list of finished records and an
-exception queue with per-case checklists. No write paths from the frontend — it is
-a review surface, not a way for a human to do the agent's last step.
+### 2.2 Frontend (`frontend/`, Next.js + TypeScript) — built, deployed as a demo
+A dashboard consuming the FastAPI read API: a case list and a per-case detail
+view (eligibility outcome, phone transcript, tool-call trace, verified benefit
+fields, a patient estimate only when one was computed, escalation + checklist
+when flagged), plus `/demo` — a three-scenario step-by-step replay of real
+recorded cases with Polly-narrated audio. No write paths from the frontend — it
+is a review surface, not a way for a human to do the agent's last step. Deployed
+as a static export on AWS Amplify Hosting against the read-only public-demo API
+(`infra/README.md`) — not against a production FastAPI deployment, since that
+doesn't exist yet.
 
-### 2.3 Infrastructure (`infra/`, AWS CDK) — later phase
+### 2.3 Infrastructure (`infra/`, AWS CDK) — not built
+
+The production pipeline below has not been built. `infra/` today contains a
+separate, deployed public-demo stack instead — see `infra/README.md`.
 - ECS Fargate service/task definition running the worker entry point.
 - EventBridge Scheduler rule invoking the task weekly.
 - DynamoDB table (`appt_id` partition key) with on-demand capacity.

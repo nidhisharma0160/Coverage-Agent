@@ -117,19 +117,14 @@ def _validate_common_inputs(benefit: AuthoritativeBenefit, allowed_amount: Decim
     if allowed_amount < _ZERO:
         raise ValueError(f"allowed_amount must be >= 0, got {allowed_amount}")
     if benefit.deductible_remaining is not None and benefit.deductible_remaining < _ZERO:
-        raise ValueError(
-            f"deductible_remaining must be >= 0, got {benefit.deductible_remaining}"
-        )
+        raise ValueError(f"deductible_remaining must be >= 0, got {benefit.deductible_remaining}")
     if benefit.annual_max_remaining is not None and benefit.annual_max_remaining < _ZERO:
-        raise ValueError(
-            f"annual_max_remaining must be >= 0, got {benefit.annual_max_remaining}"
-        )
+        raise ValueError(f"annual_max_remaining must be >= 0, got {benefit.annual_max_remaining}")
     if benefit.coinsurance_percent is not None and not (
         _ZERO <= benefit.coinsurance_percent <= _ONE
     ):
         raise ValueError(
-            "coinsurance_percent must be a fraction in [0, 1], "
-            f"got {benefit.coinsurance_percent}"
+            f"coinsurance_percent must be a fraction in [0, 1], got {benefit.coinsurance_percent}"
         )
 
 

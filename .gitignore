@@ -2,6 +2,10 @@
 .env
 .env.*
 !.env.example
+# Not a secret — the public, non-sensitive production API base URL for the
+# frontend build. Must be committed so a clean checkout/CI build bakes in
+# the real API host instead of falling back to a localhost dev default.
+!frontend/.env.production
 *.pem
 *.key
 *credentials*
@@ -28,10 +32,13 @@ node_modules/
 .next/
 out/
 npm-debug.log*
+frontend/build.zip
 
 # AWS CDK
 infra/cdk.out/
 infra/cdk.context.json
+infra/.lambda_build/
+infra/.venv/
 *.cdk.staging/
 
 # Local data / demo artifacts / logs / databases

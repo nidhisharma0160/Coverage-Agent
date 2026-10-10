@@ -83,16 +83,12 @@ class TestConfirmedBoolean:
         assert result.value is True
 
     def test_active_no(self) -> None:
-        result = extract_benefit_value(
-            FIELD_QUESTIONS["active"], "No, the plan is not active."
-        )
+        result = extract_benefit_value(FIELD_QUESTIONS["active"], "No, the plan is not active.")
         assert result.status == AnswerStatus.CONFIRMED
         assert result.value is False
 
     def test_covered_yes(self) -> None:
-        result = extract_benefit_value(
-            FIELD_QUESTIONS["covered"], "Yes, the procedure is covered."
-        )
+        result = extract_benefit_value(FIELD_QUESTIONS["covered"], "Yes, the procedure is covered.")
         assert result.status == AnswerStatus.CONFIRMED
         assert result.value is True
 
@@ -105,9 +101,7 @@ class TestConfirmedBoolean:
 
     def test_inactive_does_not_falsely_match_as_active(self) -> None:
         # "inactive" contains "active" as a substring — must not be read as True.
-        result = extract_benefit_value(
-            FIELD_QUESTIONS["active"], "The plan is currently inactive."
-        )
+        result = extract_benefit_value(FIELD_QUESTIONS["active"], "The plan is currently inactive.")
         assert result.value is False
 
 

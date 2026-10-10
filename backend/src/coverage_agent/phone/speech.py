@@ -91,8 +91,7 @@ def _validate(text: str) -> str:
         raise SpeechSynthesisError("Cannot synthesize empty text")
     if len(normalized) > MAX_SYNTHESIS_CHARS:
         raise SpeechSynthesisError(
-            f"Text too long for synthesis: {len(normalized)} chars "
-            f"(max {MAX_SYNTHESIS_CHARS})"
+            f"Text too long for synthesis: {len(normalized)} chars (max {MAX_SYNTHESIS_CHARS})"
         )
     return normalized
 

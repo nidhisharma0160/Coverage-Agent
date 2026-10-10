@@ -139,16 +139,29 @@ Scope:
 - Minimal auth-free read API (hackathon scope; note production auth as a gap)
 
 **Acceptance criteria:**
-- [ ] A simulated PM 503 produces a retained, verified record flagged "enter
+- [x] A simulated PM 503 produces a retained, verified record flagged "enter
   manually," not a dropped case
-- [ ] FastAPI `/cases` and `/exceptions` return the same data the CLI trace shows
-- [ ] OpenAPI docs render at `/docs` with no business logic duplicated between API
-  and `agent.py`
+- [x] FastAPI `/cases` and `/cases/{appt_id}` return the same data the CLI trace
+  shows (no separate `/exceptions` endpoint — escalation data is just a field on
+  the case record, per `models.py`'s `EscalationReason`)
+- [x] No business logic duplicated between the API and `agent.py` — `api/main.py`
+  only reads from `Store`
 
 ## Phase 6 — Infrastructure (CDK) and scheduling
 **Goal:** "it runs without her" becomes literally true.
 
-Scope:
+**Not done.** The ECS Fargate + EventBridge Scheduler production pipeline
+described below, and in `docs/ARCHITECTURE.md` §1, has not been built — there is
+no scheduled, unattended run of the live agent against real Bedrock/Stedi/
+DynamoDB anywhere. What *is* built and deployed under `infra/` is a deliberately
+much smaller, separate CDK stack (`CoverageAgentDashboardStack`) for Phase 9's
+public demo surface — see `infra/README.md`. It has no relationship to this
+phase's scope: no ECS, no EventBridge, no Secrets Manager, no live Bedrock/Stedi
+calls, and it reads from its own `coverage-agent-demo-public` table, never the
+real `coverage-agent-cases` table. Do not treat that deployment as satisfying
+any of this phase's acceptance criteria.
+
+Scope (still not built):
 - CDK app: ECS Fargate task/service, EventBridge Scheduler weekly rule, DynamoDB
   table, Secrets Manager secret for `STEDI_API_KEY`, CloudWatch log group + alarms
 - IAM least-privilege task role
@@ -163,22 +176,40 @@ Scope:
 ## Phase 7 — Frontend dashboard
 **Goal:** replace CLI trace reading with a coordinator-usable view.
 
-Scope:
-- Next.js + TypeScript app consuming the FastAPI read API: finished-records list,
-  exception queue with checklists, real/simulated labeling per spec §16
+Scope (as built, exceeds original scope):
+- Next.js + TypeScript app consuming the FastAPI read API: case list, per-case
+  detail view, real/simulated labeling throughout (never implies a live call or
+  live model invocation where the record doesn't support it)
+- `/demo` — a three-scenario, step-by-step replay of real recorded case records
+  (one VERIFIED, two FLAGGED/escalated) with synchronized Polly-narrated audio
+  for the phone-call step; not part of the original Phase 7 scope, added for
+  Phase 9's demo polish
+- Deployed to AWS Amplify Hosting as a static export, reading a public,
+  read-only API — see `infra/README.md`
 
 **Acceptance criteria:**
-- [ ] Dashboard renders the same 14-case demo set with correct verified/flagged
-  split
-- [ ] No write path exists from the frontend into the agent's decisions
+- [x] Dashboard renders the three approved demo scenarios with correct
+  verified/flagged split
+- [x] No write path exists from the frontend into the agent's decisions — the
+  Lambda/API behind it structurally cannot import `planner.py`, `payer_client.py`,
+  `phone/*`, `pm_client.py`, or `agent.py` (see `infra/README.md`)
 
 ## Phase 8 — Stretch: medical plan support
 Only if time remains after Phase 6: rule-table medical routing, copay/out-of-pocket
-math, medical phone questions, fixtures, tests. Spec explicitly marks this optional.
+math, medical phone questions, fixtures, tests. Spec explicitly marks this
+optional. **Not built** — dental-only remains the MVP scope.
 
 ## Phase 9 — Demo polish
 Failure-heavy demo dataset, on-screen labeling of real vs. simulated/injected,
 README that runs clean, writeup, video. No new business logic.
+
+**Done, for the three-scenario public demo** (one VERIFIED, two FLAGGED —
+insurer refusal and a model/payer field mismatch): deployed dashboard + `/demo`
+replay with provenance labeling ("Replay of a recorded run — not a live agent
+invocation", "SIMULATED INSURER CONVERSATION"), no fabricated audio/transcript
+where a recording doesn't exist. **Not done:** a video walkthrough, and the
+broader 14-case failure-mode demo dataset from spec §11 — the public demo
+covers 3 representative cases, not the full set.
 
 ---
 

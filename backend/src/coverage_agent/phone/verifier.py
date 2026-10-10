@@ -116,8 +116,8 @@ def _attempt_call(
 ) -> PhoneCheckResult:
     line.dial(brief.payer_id)
     transcript.add(
-        Speaker.SYSTEM, f"Dialing {brief.payer_id} to verify benefits for appointment "
-        f"{brief.appt_id}."
+        Speaker.SYSTEM,
+        f"Dialing {brief.payer_id} to verify benefits for appointment {brief.appt_id}.",
     )
 
     reached = line.navigate_menu()
@@ -137,9 +137,10 @@ def _attempt_call(
     allowed = line.disclose_automated_assistant()
     transcript.add(
         Speaker.REPRESENTATIVE,
-        "Yes, go ahead." if allowed else (
-            "I'm not comfortable speaking with an automated system. "
-            "Please have someone call back."
+        "Yes, go ahead."
+        if allowed
+        else (
+            "I'm not comfortable speaking with an automated system. Please have someone call back."
         ),
     )
     if not allowed:
@@ -210,7 +211,8 @@ def _resolve_field(
     for round_number in range(MAX_READBACK_ROUNDS):
         spoken = format_spoken_value(field, value)
         transcript.add(
-            Speaker.AGENT, f"To confirm, {_readback_phrase(field, spoken)}. Is that correct?",
+            Speaker.AGENT,
+            f"To confirm, {_readback_phrase(field, spoken)}. Is that correct?",
             evidence_ref=field,
         )
         confirmed = line.read_back(field, spoken)
@@ -243,9 +245,7 @@ def _readback_phrase(field: str, spoken: str) -> str:
 def _ask_limitations(line: InsurerLine, transcript: _CallTranscript) -> None:
     note = getattr(line, "limitations_note", None)
     transcript.add(Speaker.AGENT, "Are there any limitations I should be aware of?")
-    transcript.add(
-        Speaker.REPRESENTATIVE, note or "No limitations apply to this procedure."
-    )
+    transcript.add(Speaker.REPRESENTATIVE, note or "No limitations apply to this procedure.")
 
 
 class SimulatedPhoneClient(PhoneClient):

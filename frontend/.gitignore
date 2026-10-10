@@ -33,6 +33,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.local.example
+# Not a secret — the public, non-sensitive production API base URL. Must
+# be committed so a clean checkout/CI build bakes in the real API host
+# instead of silently falling back to the http://localhost:8000 dev
+# default in src/lib/api.ts.
+!.env.production
 
 # vercel
 .vercel

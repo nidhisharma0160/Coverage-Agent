@@ -265,14 +265,14 @@ class TestConstruction:
             )
 
     def test_default_base_url_matches_documented_endpoint(self) -> None:
-        assert DEFAULT_STEDI_BASE_URL == "https://healthcare.us.stedi.com/2026-06-01/eligibility-check"
+        assert (
+            DEFAULT_STEDI_BASE_URL == "https://healthcare.us.stedi.com/2026-06-01/eligibility-check"
+        )
 
 
 class TestSuccessfulResponses:
     def test_active_coverage_translates_to_legacy_shape(self) -> None:
-        client, http = _client(
-            [FakeHttpResponse(200, content=_active_body())]
-        )
+        client, http = _client([FakeHttpResponse(200, content=_active_body())])
         result = client.check_eligibility(appointment_for("AMTAS00425"))
 
         assert result.outcome == EligibilityOutcome.OK
@@ -498,18 +498,14 @@ class TestRateLimiting:
 
 class TestTimeoutsAndTransientErrors:
     def test_timeout_exhausts_retries_returns_timeout_outcome(self) -> None:
-        client, http = _client(
-            [FakeTimeoutError("deadline exceeded")] * 3, max_retries=2
-        )
+        client, http = _client([FakeTimeoutError("deadline exceeded")] * 3, max_retries=2)
         result = client.check_eligibility(appointment_for("AMTAS00425"))
 
         assert result.outcome == EligibilityOutcome.TIMEOUT
         assert len(http.calls) == 3
 
     def test_connection_error_exhausts_retries_returns_transient(self) -> None:
-        client, http = _client(
-            [FakeConnectionError("connection reset")] * 3, max_retries=2
-        )
+        client, http = _client([FakeConnectionError("connection reset")] * 3, max_retries=2)
         result = client.check_eligibility(appointment_for("AMTAS00425"))
 
         assert result.outcome == EligibilityOutcome.TRANSIENT
@@ -685,9 +681,7 @@ class TestNoSecretOrPhiLeaksIntoAuditLog:
 
 
 class _FakeStreamResponse:
-    def __init__(
-        self, status_code: int, headers: dict[str, str], chunks: list[bytes]
-    ):
+    def __init__(self, status_code: int, headers: dict[str, str], chunks: list[bytes]):
         self.status_code = status_code
         self.headers = headers
         self._chunks = chunks
