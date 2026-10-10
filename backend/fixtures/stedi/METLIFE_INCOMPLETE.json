@@ -1,0 +1,9 @@
+{
+  "outcome": "ok",
+  "payload": {
+    "benefitsInformation": [
+      {"code": "1"},
+      {"code": "C", "benefitAmount": 25.0, "timeQualifierCode": "29"}
+    ]
+  }
+}

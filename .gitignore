@@ -1,0 +1,52 @@
+# Secrets / local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+.aws/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+
+# AWS CDK
+infra/cdk.out/
+infra/cdk.context.json
+*.cdk.staging/
+
+# Local data / demo artifacts / logs / databases
+*.local.json
+appointments.live.json
+.demo_cases.json
+backend/demo_audio/
+backend/scripts/demo_audio/
+backend/demo_data/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

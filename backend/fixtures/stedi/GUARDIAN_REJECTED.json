@@ -1,0 +1,8 @@
+{
+  "outcome": "rejected",
+  "payload": {
+    "errors": [
+      {"code": "72", "description": "Invalid or missing subscriber ID"}
+    ]
+  }
+}

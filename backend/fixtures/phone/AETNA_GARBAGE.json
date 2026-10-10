@@ -1,0 +1,7 @@
+{
+  "disposition": "hold_timeout",
+  "hold_minutes": 50,
+  "call_reference_number": null,
+  "limitations_note": null,
+  "fields": {}
+}

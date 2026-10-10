@@ -1,0 +1,11 @@
+{
+  "outcome": "ok",
+  "payload": {
+    "benefitsInformation": [
+      {"code": "1", "procedureCodes": ["D7140"]},
+      {"code": "A", "benefitPercent": 0.8, "timeQualifierCode": "29"},
+      {"code": "C", "benefitAmount": 50.0, "timeQualifierCode": "29"},
+      {"code": "F", "benefitAmount": 1000.0, "timeQualifierCode": "29"}
+    ]
+  }
+}
