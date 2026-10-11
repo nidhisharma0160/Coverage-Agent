@@ -106,14 +106,14 @@ describe("AgentDemoPage", () => {
     await waitFor(() => expect(screen.getByText(/step 1 of 4/i)).toBeInTheDocument());
     expect(document.body.textContent).not.toMatch(realCarrierNames);
     await user.click(screen.getByRole("button", { name: "Step forward" })); // -> phone step
-    expect(screen.getByText("Calling: Harborview Dental (HD)")).toBeInTheDocument();
+    expect(screen.getByText("Harborview Dental (HD)")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(realCarrierNames);
 
     await user.click(screen.getByRole("tab", { name: /insurer refusal/i }));
     await waitFor(() => expect(screen.getByText(/step 1 of 3/i)).toBeInTheDocument());
     expect(document.body.textContent).not.toMatch(realCarrierNames);
     await user.click(screen.getByRole("button", { name: "Step forward" })); // -> phone step
-    expect(screen.getByText("Calling: Northbay Dental (NB)")).toBeInTheDocument();
+    expect(screen.getByText("Northbay Dental (NB)")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(realCarrierNames);
 
     await user.click(screen.getByRole("tab", { name: /conflicting benefits/i }));

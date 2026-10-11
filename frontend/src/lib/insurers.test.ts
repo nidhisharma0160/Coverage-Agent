@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { insurerNameForPayerId, SIMULATED_INSURER_DISCLAIMER } from "./insurers";
+import { insurerIdentityForPayerId, insurerNameForPayerId, SIMULATED_INSURER_DISCLAIMER } from "./insurers";
+
+describe("insurerIdentityForPayerId", () => {
+  it("uses a fictional carrier identity for each approved payer id", () => {
+    expect(insurerIdentityForPayerId("HARBORVIEW_INCOMPLETE")).toEqual({
+      name: "Harborview Dental (HD)",
+      monogram: "HD",
+      mark: "harborview",
+    });
+    expect(insurerIdentityForPayerId("NORTHBAY_UNSUPPORTED")).toEqual({
+      name: "Northbay Dental (NB)",
+      monogram: "NB",
+      mark: "northbay",
+    });
+  });
+
+  it("falls back to a neutral placeholder, never a name derived from the payer id", () => {
+    expect(insurerIdentityForPayerId("SOME_UNKNOWN_PAYER")).toEqual({
+      name: "Insurance carrier",
+      monogram: "IC",
+      mark: null,
+    });
+    expect(insurerIdentityForPayerId(null)).toEqual({
+      name: "Insurance carrier",
+      monogram: "IC",
+      mark: null,
+    });
+    expect(insurerIdentityForPayerId(undefined)).toEqual({
+      name: "Insurance carrier",
+      monogram: "IC",
+      mark: null,
+    });
+  });
+});
 
 describe("insurerNameForPayerId", () => {
   it("maps the approved fictional carriers", () => {
@@ -7,14 +40,9 @@ describe("insurerNameForPayerId", () => {
     expect(insurerNameForPayerId("NORTHBAY_UNSUPPORTED")).toBe("Northbay Dental (NB)");
   });
 
-  it("never derives a name from an unrecognized payer id — falls back to the generic label", () => {
-    expect(insurerNameForPayerId("SOME_UNKNOWN_PAYER")).toBe("Insurance carrier");
-    expect(insurerNameForPayerId(null)).toBe("Insurance carrier");
-    expect(insurerNameForPayerId(undefined)).toBe("Insurance carrier");
-  });
-
   it("never returns a known real carrier name for any input", () => {
-    const realCarrierNames = /metlife|delta dental|cigna|aetna|guardian|ameritas|anthem|united ?healthcare/i;
+    const realCarrierNames =
+      /metlife|delta dental|cigna|aetna|guardian|ameritas|anthem|united ?healthcare/i;
     const sampleInputs = [
       "HARBORVIEW_INCOMPLETE",
       "NORTHBAY_UNSUPPORTED",

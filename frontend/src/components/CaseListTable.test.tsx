@@ -25,6 +25,6 @@ describe("CaseListTable", () => {
     render(<CaseListTable cases={[record]} />);
 
     expect(screen.getByText("Insurance carrier")).toBeInTheDocument();
-    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("-").length).toBeGreaterThanOrEqual(1);
   });
 });

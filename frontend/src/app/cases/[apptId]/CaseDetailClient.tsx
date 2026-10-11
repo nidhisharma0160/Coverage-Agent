@@ -29,13 +29,21 @@ export default function CaseDetailClient() {
 
   return (
     <main className="page">
-      <Link href="/dashboard" className="backLink">
-        ← Back to case list
-      </Link>
-      {/* key={apptId}: remounts on navigation to a different case, so
-          loading/error state always starts fresh without needing an
-          imperative reset inside the effect below. */}
-      <CaseDetailLoader key={apptId} apptId={apptId} />
+      <header className="pageHero">
+        <div className="pageHeroInner">
+          <Link href="/dashboard" className="backLink">
+            ← Back to case list
+          </Link>
+          <p className="pageKicker">Case record</p>
+          <h1 className="pageTitle pageTitleMono">{apptId}</h1>
+        </div>
+      </header>
+      <div className="pageBody">
+        {/* key={apptId}: remounts on navigation to a different case, so
+            loading/error state always starts fresh without needing an
+            imperative reset inside the effect below. */}
+        <CaseDetailLoader key={apptId} apptId={apptId} />
+      </div>
     </main>
   );
 }
@@ -79,22 +87,29 @@ function CaseDetail({ record }: { record: CaseRecord }) {
 
   return (
     <>
-      <header className="pageHeader">
-        <h1 className="pageTitle">{record.appt_id}</h1>
-        <p className="pageSubtitle">
-          {insurerNameForPayerId(record.payer_id)} ·{" "}
-          {record.procedure_codes?.join(", ") ?? "Unknown procedure"}
-        </p>
-        <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
+      <section className="caseSummary" aria-label="Case summary">
+        <dl className="caseSummaryFields">
+          <div>
+            <dt className="fieldLabel">Payer</dt>
+            <dd className="caseSummaryValue">{insurerNameForPayerId(record.payer_id)}</dd>
+          </div>
+          <div>
+            <dt className="fieldLabel">Procedure</dt>
+            <dd className="caseSummaryValue">
+              {record.procedure_codes?.join(", ") ?? "Unknown procedure"}
+            </dd>
+          </div>
+        </dl>
+        <div className="caseSummaryBadges">
           <StatusBadge status={record.status} />
           <DataSourceBadge dataSource={record.data_source} />
         </div>
-      </header>
+      </section>
 
       {record.data_source === "synthetic_demo" && (
         <p className="demoBanner">
           This case uses synthetic fixtures and a simulated insurer phone
-          call — not a real payer, not a real phone call, not a real
+          call. Not a real payer, not a real phone call, not a real
           patient.
         </p>
       )}
@@ -124,7 +139,13 @@ function CaseDetail({ record }: { record: CaseRecord }) {
       )}
 
       {record.patient_portion && (
-        <EstimatePanel portion={record.patient_portion} />
+        <EstimatePanel
+          portion={record.patient_portion}
+          apptId={record.appt_id}
+          payerId={record.payer_id}
+          procedureCodes={record.procedure_codes}
+          issuedAt={record.updated_at}
+        />
       )}
 
       {record.escalation && (

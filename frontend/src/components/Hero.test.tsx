@@ -22,10 +22,12 @@ describe("Hero", () => {
     ).toHaveAttribute("href", "/dashboard");
   });
 
-  it("labels the preview as illustrative, never a real patient quote", () => {
+  it("shows a finished case preview with the verified outcome and estimate", () => {
     render(<Hero />);
 
-    expect(screen.getByText(/illustrative/i)).toBeInTheDocument();
-    expect(screen.getByText(/synthetic demo/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Verified case preview")).toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.getByText("All fields matched")).toBeInTheDocument();
+    expect(screen.getByText("$80.00")).toBeInTheDocument();
   });
 });

@@ -5,17 +5,17 @@ import Link from "next/link";
 const SCENARIOS = [
   {
     apptId: "DEMO-A-SUCCESS",
-    label: "Scenario A — Successful verification",
+    label: "Scenario A: Successful verification",
     description: "Phone confirms complete benefits; case is verified.",
   },
   {
     apptId: "DEMO-B-REFUSAL",
-    label: "Scenario B — Insurer refusal",
+    label: "Scenario B: Insurer refusal",
     description: "Representative refuses; case is flagged for follow-up.",
   },
   {
     apptId: "DEMO-C-CONFLICT",
-    label: "Scenario C — Conflicting information",
+    label: "Scenario C: Conflicting information",
     description: "Submitted reading disagrees with the insurer; locked and flagged.",
   },
 ];

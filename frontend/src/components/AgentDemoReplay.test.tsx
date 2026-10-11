@@ -299,6 +299,43 @@ describe("AgentDemoReplay", () => {
     expect(audio.src).toContain("line-01-agent.mp3");
   });
 
+  it("does not reassign the clip handlePlay just started (which would reload and stop it)", async () => {
+    // Regression test for a real browser bug: the phone-step effect set
+    // audio.src again after the Play click had already started that same
+    // clip. Assigning src makes a browser reload the media and pause it,
+    // and the effect then (correctly) skipped a second play() — so pressing
+    // Play on the call step left the call silent on its first line. jsdom
+    // never reloads media, so this counts src assignments directly.
+    mockManifestFetch();
+    fetchCase.mockResolvedValue(verifiedCaseWithTranscript());
+    render(<AgentDemoReplay scenario={SUCCESS_SCENARIO} />);
+
+    await waitFor(() => expect(screen.getByText(/step 1 of 4/i)).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Step forward" })); // -> phone step
+
+    const audio = screen.getByTestId("replay-audio") as HTMLAudioElement;
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src")!;
+    let assignments = 0;
+    Object.defineProperty(audio, "src", {
+      configurable: true,
+      get() {
+        return descriptor.get!.call(this);
+      },
+      set(value: string) {
+        assignments += 1;
+        descriptor.set!.call(this, value);
+      },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(assignments).toBe(1);
+    expect(audio.src).toContain("line-01-agent.mp3");
+  });
+
   it("plays audio unmuted by default unless the user explicitly mutes", async () => {
     mockManifestFetch();
     fetchCase.mockResolvedValue(verifiedCaseWithTranscript());

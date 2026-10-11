@@ -26,7 +26,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     title: "Insurer refusal",
     statusLabel: "FLAGGED",
     shortExplanation:
-      "This payer doesn't support electronic eligibility, and the representative refused to continue with an automated caller. The case is escalated for a manual call — no estimate is written.",
+      "This payer doesn't support electronic eligibility, and the representative refused to continue with an automated caller. The case is escalated for a manual call, and no estimate is written.",
     audioManifestUrl: "/audio/demo-b-refusal/manifest.json",
   },
   {
