@@ -33,6 +33,11 @@ export default function AgentDemoPage() {
           onSelect={setScenario}
         />
 
+        <p className="scenarioNote">
+          Two of these three cases were picked on purpose to show how the
+          agent handles failures. They don&apos;t reflect how often checks fail.
+        </p>
+
         <p className="scenarioDescription">{scenario.shortExplanation}</p>
 
         {/* key={scenario.apptId} forces a full remount on switch, which is

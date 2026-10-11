@@ -47,7 +47,9 @@ export default function DashboardPage() {
         <p className="demoBanner">
           Demo mode: all cases shown here use synthetic fixtures and
           simulated phone verification. Never a real patient, real payer,
-          or real phone call. Use a scenario below to jump straight to one.
+          or real phone call. Two of the three cases were picked on purpose to
+          show how the agent handles failures, so they don&apos;t reflect how
+          often checks fail. Use a scenario below to jump straight to one.
         </p>
 
         {!error && cases !== null && <SummaryCards cases={cases} />}

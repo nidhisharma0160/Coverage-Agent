@@ -40,6 +40,25 @@ For each upcoming case, the agent works through the same steps the coordinator w
 
 The coordinator only has to look at the cases that genuinely need a person.
 
+### The ladder: cheapest channel first
+
+Insurers can be checked three ways, from cheapest to most expensive: an electronic eligibility check, the insurer's website portal, or a phone call with a rep. Coverage Agent climbs down that ladder only as far as it has to, and the coordinator sees only what's left at the bottom.
+
+```mermaid
+flowchart TD
+    A["All upcoming cases"] --> B["1. Electronic check (Stedi)<br/>No call needed when the answer is complete"]
+    B -->|answer incomplete| C["2. Insurer portal<br/>Not automated yet (next)"]
+    C -.-> D
+    B -->|answer incomplete| D["3. Phone call with the insurer<br/>Agent asks and reads every number back (simulated)"]
+    D -->|refused, unclear or mismatched| E["4. Coordinator<br/>Only the exceptions, each with a checklist"]
+    B -->|all details confirmed| F["Verified record + patient estimate"]
+    D -->|all details confirmed| F
+
+    style C stroke-dasharray: 5 5
+```
+
+At this practice, about 75% of checks end in a phone call today, because electronic answers often leave out what a surgery depends on. That's the step that takes the coordinator's time, and it's the step the agent takes over.
+
 ### How the agent decides
 
 Each turn, an AI model on **Amazon Bedrock** looks at the case so far and picks one of five tools:
@@ -89,6 +108,8 @@ The rule of the project: **the AI decides what to do next, never what's true.**
   - **Successful verification:** benefits confirmed on the call, estimate written.
   - **Insurer refusal:** the rep won't talk to an automated caller, so the case goes to the coordinator.
   - **Conflicting benefits:** the reported number doesn't match the insurer's, so the case is locked.
+
+  Two of the three cases were picked on purpose to show how the agent handles failures. They don't reflect how often checks fail.
 - **Dashboard** shows the case list and the full record for each case.
 
 **Live run with the real AI:** `backend/scripts/live_bedrock_demo.py` runs a case end to end with Amazon Bedrock making the decisions and a real Stedi test-mode request, narrating each step as it happens. It uses real, billed AWS calls, so it's run deliberately (see the script for the required settings).
@@ -106,9 +127,11 @@ This is a hackathon prototype, and we want to be clear about what's real.
 | Insurers shown in the demo | Fictional. No affiliation with any carrier. |
 | Patients and case data | Synthetic only. No real patient data anywhere. |
 | Practice-management system | A mock, built for this project |
+| Insurer website portals | Not automated yet |
 
 ## What we'd build next
 
+- **Insurer portal checks**, the middle step of the ladder: logging into insurers' websites when the electronic answer is incomplete, before falling back to a call
 - **A weekly automatic run on AWS**, checking every upcoming case without anyone starting it
 - **Real phone calls** through Amazon Connect, where insurers allow automated callers
 - **Medical insurance**, for procedures like infected or impacted wisdom teeth that are often billed to medical plans first, including anesthesia coverage
