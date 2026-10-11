@@ -4,7 +4,7 @@
     {
       "index": 0,
       "speaker": "SYSTEM",
-      "text": "Dialing METLIFE_INCOMPLETE to verify benefits for appointment DEMO-A-SUCCESS.",
+      "text": "Dialing TENVORA_INSURANCE_INCOMPLETE to verify benefits for appointment DEMO-A-SUCCESS.",
       "audio_file": null,
       "duration_ms": null
     },
@@ -193,7 +193,7 @@
     {
       "index": 27,
       "speaker": "REPRESENTATIVE",
-      "text": "Yes, it's REF-METLIFE-0001.",
+      "text": "Yes, it's REF-TENVORA-0001.",
       "audio_file": "line-27-representative.mp3",
       "duration_ms": null
     },

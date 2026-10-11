@@ -10,7 +10,7 @@ describe("CaseListTable", () => {
     expect(
       screen.getByRole("link", { name: "DEMO-A-SUCCESS" }),
     ).toHaveAttribute("href", "/cases/DEMO-A-SUCCESS");
-    expect(screen.getByText("METLIFE_INCOMPLETE")).toBeInTheDocument();
+    expect(screen.getByText("TENVORA_INSURANCE_INCOMPLETE")).toBeInTheDocument();
     expect(screen.getAllByText("D7140").length).toBeGreaterThan(0);
     expect(screen.getByText("Verified")).toBeInTheDocument();
     expect(screen.getByText("Flagged")).toBeInTheDocument();

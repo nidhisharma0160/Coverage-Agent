@@ -102,7 +102,7 @@ def main() -> int:
     # Scenario A: electronic incomplete -> phone "ok", complete+consistent
     # benefits -> VERIFIED with a synthetic-estimate patient portion.
     _run(
-        _appointment(SCENARIO_A_APPT_ID, "METLIFE_INCOMPLETE"),
+        _appointment(SCENARIO_A_APPT_ID, "TENVORA_INSURANCE_INCOMPLETE"),
         OfflinePlanner(),
         store,
     )
@@ -110,7 +110,7 @@ def main() -> int:
     # Scenario B: electronic unsupported -> phone "rep_refused" -> FLAGGED,
     # no estimate, no write-back.
     _run(
-        _appointment(SCENARIO_B_APPT_ID, "DELTA_UNSUPPORTED"),
+        _appointment(SCENARIO_B_APPT_ID, "BREVANTA_INSURANCE_UNSUPPORTED"),
         OfflinePlanner(),
         store,
     )
@@ -134,7 +134,7 @@ def main() -> int:
         ]
     )
     _run(
-        _appointment(SCENARIO_C_APPT_ID, "METLIFE_INCOMPLETE"),
+        _appointment(SCENARIO_C_APPT_ID, "TENVORA_INSURANCE_INCOMPLETE"),
         conflict_planner,
         store,
     )

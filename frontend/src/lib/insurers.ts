@@ -11,7 +11,7 @@ export interface InsurerIdentity {
 }
 
 // A and C share one fictional carrier because they share one synthetic
-// payer in the backend fixtures (renamed to TENVORA_INCOMPLETE there).
+// payer in the backend fixtures (TENVORA_INSURANCE_INCOMPLETE).
 const TENVORA: InsurerIdentity = { name: "Tenvora Insurance", monogram: "T", mark: "tenvora" };
 
 const FICTIONAL_BY_CASE: Record<string, InsurerIdentity> = {
@@ -21,8 +21,8 @@ const FICTIONAL_BY_CASE: Record<string, InsurerIdentity> = {
 };
 
 // Any other case gets a neutral placeholder rather than a name derived from
-// its payer ID, since synthetic payer IDs can still contain real carrier
-// names (e.g. METLIFE_INCOMPLETE).
+// its payer ID, since other synthetic payer IDs in the backend test fixtures
+// still use real carrier names.
 const GENERIC: InsurerIdentity = { name: "Insurance carrier", monogram: "IC", mark: null };
 
 export const INSURER_DISCLAIMER = "Simulated insurers. No affiliation with any carrier.";

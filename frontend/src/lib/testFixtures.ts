@@ -6,7 +6,7 @@ export function makeVerifiedCase(overrides: Partial<CaseRecord> = {}): CaseRecor
     status: "verified",
     data_source: "synthetic_demo",
     plan_type: "dental",
-    payer_id: "METLIFE_INCOMPLETE",
+    payer_id: "TENVORA_INSURANCE_INCOMPLETE",
     procedure_codes: ["D7140"],
     verified_benefit: {
       active: true,
@@ -55,7 +55,7 @@ export function makeVerifiedCase(overrides: Partial<CaseRecord> = {}): CaseRecor
         timestamp: "2026-10-09T00:00:03Z",
       },
     ],
-    call_reference_number: "REF-METLIFE-0001",
+    call_reference_number: "REF-TENVORA-0001",
     transcript: ["AGENT: Hello, this is an automated assistant."],
     updated_at: "2026-10-09T00:00:03Z",
     pm_write_back_completed: true,
@@ -70,7 +70,7 @@ export function makeFlaggedCase(overrides: Partial<CaseRecord> = {}): CaseRecord
     status: "flagged",
     data_source: "synthetic_demo",
     plan_type: "dental",
-    payer_id: "DELTA_UNSUPPORTED",
+    payer_id: "BREVANTA_INSURANCE_UNSUPPORTED",
     procedure_codes: ["D7140"],
     verified_benefit: null,
     patient_portion: null,
@@ -107,7 +107,7 @@ export function makeFlaggedCase(overrides: Partial<CaseRecord> = {}): CaseRecord
     ],
     call_reference_number: null,
     transcript: [
-      "SYSTEM: Dialing DELTA_UNSUPPORTED to verify benefits for appointment DEMO-B-REFUSAL.",
+      "SYSTEM: Dialing BREVANTA_INSURANCE_UNSUPPORTED to verify benefits for appointment DEMO-B-REFUSAL.",
       "SYSTEM: On hold for 5 minutes.",
       "AGENT: Hello, this is an automated assistant calling to verify benefits. This call may be recorded for quality and accuracy.",
       "REPRESENTATIVE: I'm not comfortable speaking with an automated system. Please have someone call back.",
@@ -122,7 +122,7 @@ export function makeFlaggedCase(overrides: Partial<CaseRecord> = {}): CaseRecord
 export function makeConflictCase(overrides: Partial<CaseRecord> = {}): CaseRecord {
   return makeFlaggedCase({
     appt_id: "DEMO-C-CONFLICT",
-    payer_id: "METLIFE_INCOMPLETE",
+    payer_id: "TENVORA_INSURANCE_INCOMPLETE",
     trace: [
       {
         tool: "check_eligibility",
@@ -150,7 +150,7 @@ export function makeConflictCase(overrides: Partial<CaseRecord> = {}): CaseRecor
         timestamp: "2026-10-09T00:00:03Z",
       },
     ],
-    call_reference_number: "REF-METLIFE-0001",
+    call_reference_number: "REF-TENVORA-0001",
     transcript: ["AGENT: Hello, this is an automated assistant."],
     updated_at: "2026-10-09T00:00:03Z",
     escalation: {

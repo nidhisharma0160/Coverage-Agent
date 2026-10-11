@@ -92,7 +92,7 @@ class TestTier1CleanPath:
 class TestTier1IncompleteOrFailedRoutesToTier2:
     @pytest.mark.parametrize(
         "payer_id",
-        ["METLIFE_INCOMPLETE", "DELTA_UNSUPPORTED", "AETNA_GARBAGE", "AMERITAS_TRANSIENT"],
+        ["TENVORA_INSURANCE_INCOMPLETE", "BREVANTA_INSURANCE_UNSUPPORTED", "AETNA_GARBAGE", "AMERITAS_TRANSIENT"],
     )
     def test_electronic_gap_falls_to_phone_and_verifies(
         self, payer_id: str, tmp_path: Path
@@ -162,7 +162,7 @@ class TestTier2FailureEscalatesToTier3:
             failure_reason="hold_timeout",
         )
         record, pm_client, phone_client = run(
-            "METLIFE_INCOMPLETE", tmp_path, phone_result=phone_fails
+            "TENVORA_INSURANCE_INCOMPLETE", tmp_path, phone_result=phone_fails
         )
 
         assert record.status == CaseStatus.FLAGGED  # type: ignore[attr-defined]
@@ -204,8 +204,8 @@ class TestEveryCaseProducesAnAuditableTrace:
         "payer_id",
         [
             "CIGNA_OK_COMPLETE",
-            "METLIFE_INCOMPLETE",
-            "DELTA_UNSUPPORTED",
+            "TENVORA_INSURANCE_INCOMPLETE",
+            "BREVANTA_INSURANCE_UNSUPPORTED",
             "AETNA_GARBAGE",
             "AMERITAS_TRANSIENT",
             "GUARDIAN_REJECTED",

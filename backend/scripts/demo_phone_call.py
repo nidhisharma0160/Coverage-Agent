@@ -124,7 +124,7 @@ def _clean_fallback_planner() -> Planner:
 def _refused_call_planner() -> Planner:
     """The phone call itself fails (representative refuses); the only legal
     move left is to escalate. The code is known in advance here because
-    this demo's DELTA_UNSUPPORTED phone fixture is deterministically
+    this demo's BREVANTA_INSURANCE_UNSUPPORTED phone fixture is deterministically
     scripted to refuse — a real planner would read the failure code back
     from the phone_insurer tool result instead of having it hardcoded.
     """
@@ -331,7 +331,7 @@ def main() -> None:
 
     run_scenario(
         "successful fallback to phone",
-        _demo_appointment("METLIFE_INCOMPLETE", "DEMO-1"),
+        _demo_appointment("TENVORA_INSURANCE_INCOMPLETE", "DEMO-1"),
         _clean_fallback_planner(),
         speech,
         audio_dir,
@@ -340,7 +340,7 @@ def main() -> None:
 
     run_scenario(
         "incomplete verification (representative refused)",
-        _demo_appointment("DELTA_UNSUPPORTED", "DEMO-2"),
+        _demo_appointment("BREVANTA_INSURANCE_UNSUPPORTED", "DEMO-2"),
         _refused_call_planner(),
         speech,
         audio_dir,
@@ -349,7 +349,7 @@ def main() -> None:
 
     run_scenario(
         "insurer/model disagreement",
-        _demo_appointment("METLIFE_INCOMPLETE", "DEMO-3"),
+        _demo_appointment("TENVORA_INSURANCE_INCOMPLETE", "DEMO-3"),
         _disagreement_planner(),
         speech,
         audio_dir,

@@ -109,8 +109,8 @@ def main() -> int:
     print(f"  region: {settings.aws_region}")
     print()
 
-    _run(_appointment(SCENARIO_A_APPT_ID, "METLIFE_INCOMPLETE"), OfflinePlanner(), store)
-    _run(_appointment(SCENARIO_B_APPT_ID, "DELTA_UNSUPPORTED"), OfflinePlanner(), store)
+    _run(_appointment(SCENARIO_A_APPT_ID, "TENVORA_INSURANCE_INCOMPLETE"), OfflinePlanner(), store)
+    _run(_appointment(SCENARIO_B_APPT_ID, "BREVANTA_INSURANCE_UNSUPPORTED"), OfflinePlanner(), store)
 
     wrong_reading = {
         "active": True,
@@ -127,7 +127,7 @@ def main() -> int:
             PlannedToolCall(ToolName.ESCALATE, {}),
         ]
     )
-    _run(_appointment(SCENARIO_C_APPT_ID, "METLIFE_INCOMPLETE"), conflict_planner, store)
+    _run(_appointment(SCENARIO_C_APPT_ID, "TENVORA_INSURANCE_INCOMPLETE"), conflict_planner, store)
 
     print("\nDone. Public demo table now contains exactly these three records.")
     return 0

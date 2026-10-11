@@ -274,7 +274,7 @@ class TestSyntheticEstimateSafetyGate:
         )
 
         record = agent.run_case(
-            appointment("DELTA_UNSUPPORTED", data_source=DataSourceType.REAL_SOURCE)
+            appointment("BREVANTA_INSURANCE_UNSUPPORTED", data_source=DataSourceType.REAL_SOURCE)
         )
 
         assert record.status == CaseStatus.FLAGGED
@@ -325,7 +325,7 @@ class TestSyntheticEstimateSafetyGate:
         # amount was used and the billed fee was not substituted.
         record = agent.run_case(
             appointment(
-                "DELTA_UNSUPPORTED", procedure_fee=200.0, data_source=DataSourceType.REAL_SOURCE
+                "BREVANTA_INSURANCE_UNSUPPORTED", procedure_fee=200.0, data_source=DataSourceType.REAL_SOURCE
             )
         )
 
@@ -376,7 +376,7 @@ class TestSyntheticEstimateSafetyGate:
         )
 
         record = agent.run_case(
-            appointment("DELTA_UNSUPPORTED", data_source=DataSourceType.REAL_SOURCE)
+            appointment("BREVANTA_INSURANCE_UNSUPPORTED", data_source=DataSourceType.REAL_SOURCE)
         )
 
         # Still gated as REAL_SOURCE and still blocked — the smuggled key had

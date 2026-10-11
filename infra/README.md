@@ -188,7 +188,7 @@ re-run step 3–4 with the previous build, or use the Amplify console's
 ## Known limitation
 
 The actual response-shape of the three demo records (one VERIFIED from
-`METLIFE_INCOMPLETE`, two FLAGGED) was produced by `scripts/seed_demo_cases.py`
+`TENVORA_INSURANCE_INCOMPLETE`, two FLAGGED) was produced by `scripts/seed_demo_cases.py`
 offline, locally, and re-created by `scripts/seed_demo_public_table.py` against
 the new table — both are deterministic/offline and produce identical output
 each run, so there's no drift risk between the local dashboard dev experience

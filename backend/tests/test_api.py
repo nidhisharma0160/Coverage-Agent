@@ -49,7 +49,7 @@ def make_flagged_record(appt_id: str, updated_at: str) -> CaseRecord:
         appt_id=appt_id,
         status=CaseStatus.FLAGGED,
         data_source=DataSourceType.SYNTHETIC_DEMO,
-        payer_id="DELTA_UNSUPPORTED",
+        payer_id="BREVANTA_INSURANCE_UNSUPPORTED",
         procedure_codes=["D7140"],
         escalation=EscalationReason(code="rep_refused", message="x", checklist=["call manually"]),
         trace=[],

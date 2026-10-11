@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CallScene } from "./CallScene";
 
 const TRANSCRIPT = [
-  "SYSTEM: Dialing DELTA_UNSUPPORTED to verify benefits.",
+  "SYSTEM: Dialing BREVANTA_INSURANCE_UNSUPPORTED to verify benefits.",
   "AGENT: Hello, this is an automated assistant.",
   "REPRESENTATIVE: I'm not comfortable speaking with an automated system.",
 ];
