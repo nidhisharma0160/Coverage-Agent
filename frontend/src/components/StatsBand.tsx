@@ -43,9 +43,10 @@ export function StatsBand() {
         </Reveal>
         <Reveal delay={120}>
           <p className="statsLede">
-            Most payers don&apos;t offer a usable API, so verifying an
-            upcoming surgery usually means a phone call, and the number that
-            comes back drives the patient&apos;s estimate and deposit.
+            Insurers&apos; electronic checks often leave out details a surgery
+            depends on, so verifying one usually means a phone call, and the
+            number that comes back drives the patient&apos;s estimate and
+            deposit.
           </p>
         </Reveal>
       </div>

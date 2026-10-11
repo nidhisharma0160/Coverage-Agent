@@ -1,214 +1,145 @@
 # Coverage Agent
 
-An AI agent that verifies dental insurance benefits for an oral surgery
-practice's upcoming cases, so the coordinator who normally does this by phone
-only has to look at the cases it genuinely can't resolve.
+**An AI agent that checks a patient's dental insurance before surgery, so the practice's coordinator doesn't have to spend hours on hold.**
+
+Live demo: **https://main.d267yjufjz1jg9.amplifyapp.com**
+
+---
+
+## How this meets the challenge
+
+| AWS Community Day "Hand it off" requirement | Coverage Agent |
+|---|---|
+| **Name the person** | The one insurance coordinator at a small oral surgery practice, who spends close to 25 hours a week on hold |
+| **Call a tool you didn't build** | Stedi's electronic eligibility API, and Amazon Bedrock tool use for every decision |
+| **Show the failure path** | Two of the three demo cases are failures: an insurer that refuses the call, and a reading that doesn't match the insurer, which locks the case |
+| **Not a human doing the last step** | The agent writes the finished record itself. People only see the cases it can't resolve. |
+| **2+ AWS services, one of them AI** | Amazon Bedrock and Amazon Polly (AI), plus Lambda, API Gateway, DynamoDB and Amplify |
+| **No real patient data** | All case data is synthetic |
 
 ## The problem
 
-At a small oral surgery practice, one coordinator manually verifies insurance
-coverage for every upcoming surgical case (extractions, wisdom teeth, bone
-grafts, implants). Most payers don't offer a usable API for this, so she ends
-up on the phone: roughly 75% of checks require a call, each with about a
-15-minute hold, and she makes 20+ calls a day. That's close to 25 hours a week
-spent on hold before she even gets an answer. The number she comes back with
-(deductible remaining, coinsurance, annual max) drives the patient's estimate
-and deposit, so it has to be right — a wrong number is a billing problem, not
-just an inconvenience.
+At a small oral surgery practice, one coordinator checks insurance coverage for every upcoming surgery (extractions, wisdom teeth, bone grafts, implants). Most insurers offer an electronic check, but the answer often leaves out details a surgery depends on (like how much of the annual maximum is left), so the check usually ends in a phone call:
 
-Coverage Agent automates this check. It tries the cheap path first (an
-electronic eligibility API) and only falls back to a phone call when the
-electronic path fails or isn't offered. Every number it produces is checked
-against an authoritative source before it's used for anything; if it can't
-confirm a number with confidence, it stops and hands the case to the
-coordinator with a plain-language explanation of what's still unresolved,
-instead of guessing.
+- About **75%** of checks need a phone call
+- About **15 minutes** on hold per call
+- **20+** calls a day
+- Close to **25 hours a week** spent on hold
 
-## Live demo
+The numbers that come back (deductible left, coinsurance, annual maximum) set the patient's estimate and deposit, so they have to be right.
 
-**https://main.d267yjufjz1jg9.amplifyapp.com/demo/** — a three-scenario replay
-of real, recorded case records (one successful verification, one insurer
-refusal, one model/payer field mismatch), with synchronized narrated audio for
-the phone-call step. Each scenario clearly states it's a **replay of a
-recorded run, not a live agent invocation** — this public deployment cannot
-call Bedrock, Stedi, or Polly, and has no write path (see
-`infra/README.md`). It is a separate, much smaller thing than the production
-pipeline described later in this README — see "What's implemented vs. what's
-planned."
+## What Coverage Agent does
 
-## How it works
+For each upcoming case, the agent works through the same steps the coordinator would:
 
-For each case, an agent loop (`backend/src/coverage_agent/agent.py`) asks a
-planner — either a real language model (Amazon Bedrock) or a deterministic
-offline script — which tool to call next, out of:
+1. **Checks coverage online first.** It asks the insurer's electronic eligibility system through [Stedi](https://www.stedi.com/). This is fast and cheap.
+2. **Calls the insurer if it has to.** If the online answer is missing details, the agent places a call, asks for each benefit and reads every number back to the rep to catch mistakes.
+3. **Double-checks every number.** Plain code, not the AI, compares each value the agent reports against what the insurer actually said. One mismatch locks the case.
+4. **Writes the result.** If everything matches, it calculates the patient's estimate (again in plain code) and saves a finished record.
+5. **Hands off what it can't resolve.** If the insurer refuses, the data conflicts, or anything is unclear, the agent stops and gives the coordinator a plain-language reason and a checklist. It never guesses.
 
-1. **`check_eligibility`** — an electronic eligibility lookup against the
-   payer, via [Stedi](https://www.stedi.com/)'s eligibility API. This is the
-   cheap, instant path and is always tried first.
-2. **`phone_insurer`** — a simulated phone call to the insurer, used only
-   when electronic eligibility fails, returns nothing usable, or isn't
-   offered for that payer. The call is modeled as a real phone call would go:
-   dial, navigate a menu, possibly sit on hold, get benefit values read out
-   loud, and read every number back to the rep to catch mishearing before
-   accepting it.
-3. **`submit_coverage`** — the model reports what it believes the coverage
-   values are, based on whichever of the above it used. This claim is never
-   trusted on its own.
-4. **`write_record`** — write a finished record (with the patient's expected
-   portion) to the practice-management system. Only reachable after
-   `submit_coverage` has been checked and accepted.
-5. **`escalate`** — stop and hand the case to the coordinator, with a
-   plain-language reason and a checklist of exactly what's unresolved.
+The coordinator only has to look at the cases that genuinely need a person.
 
-The model never does arithmetic and never gets the final say on whether a
-value is correct. Every value it reports via `submit_coverage` is compared,
-field by field, against an authoritative source — the raw electronic
-eligibility response, or the rep-confirmed phone reading — by
-`validator.py`, in plain Python. If anything doesn't match, the case is
-locked: nothing gets written, and `escalate` is the only tool left available.
-Patient-portion dollar math lives entirely in `calculator.py`, separate from
-the model, so a number entered into the practice system was never computed
-by an AI call.
+### How the agent decides
 
-The model also never sees patient-identifying information. It's given only
-an appointment id, payer, procedure codes, and visit date — never the
-patient's name, date of birth, or member ID. Those are resolved by tools
-(the Stedi client, the phone simulator) using data the model never has
-access to.
+Each turn, an AI model on **Amazon Bedrock** looks at the case so far and picks one of five tools:
 
-## Architecture
+| Tool | What it does |
+|---|---|
+| `check_eligibility` | Asks the insurer's electronic system (Stedi) |
+| `phone_insurer` | Calls the insurer (simulated) and confirms each number by reading it back |
+| `submit_coverage` | Reports the benefits it found, to be checked by code |
+| `write_record` | Saves the finished, verified record with the estimate |
+| `escalate` | Stops and hands the case to the coordinator with a checklist |
 
-```
-                         ┌──────────────────────────┐
-  (per-case loop)  ──────▶    agent.py                │
-                         │    - asks Planner for the  │
-                         │      next tool             │
-                         │    - enforces safety rules │
-                         └───────────┬────────────────┘
-                                     │
-                 ┌───────────────────┼────────────────────┐
-                 ▼                   ▼                     ▼
-          Planner               Stedi eligibility      Store
-          (BedrockPlanner or     API (270/271,          (DynamoDBStore or
-           OfflinePlanner)       test mode)              LocalJSONStore)
-                                     │
-                                     ▼ (only if Tier 1 fails)
-                          Simulated insurer phone line
-                          (SimulatedPhoneClient; real
-                           telephony is not built)
-                                     │
-                                     ▼
-                          Mock practice-management system
-                          (write-back with retry on failure)
+Plain code enforces the order: no phone call before the electronic check, at most one call per case, and no record written until every number has passed the check. The agent remembers everything that has happened on the case so far, and it has to finish within 8 turns or the case is escalated.
 
-                                     ▲
-                                     │  reads case records
-                          FastAPI read API  ◀── Next.js dashboard
-                          (/cases, /cases/{id})   (read-only)
+```mermaid
+flowchart LR
+    A[Upcoming case] --> B{AI picks next step<br/>Amazon Bedrock}
+    B --> C[Electronic check<br/>Stedi API]
+    B --> D[Call the insurer<br/>simulated]
+    C --> B
+    D --> B
+    B --> E[Check every number<br/>plain code]
+    E -->|all match| F[Write record + estimate]
+    E -->|mismatch| G[Hand off to coordinator]
+    B -->|unclear or refused| G
+    F --> H[(Case records<br/>DynamoDB)]
+    G --> H
+    H --> I[Website<br/>dashboard + demo]
 ```
 
-Every external dependency is accessed through a small interface, with at
-least one real implementation and one fixture/fake implementation, so the
-agent loop itself never depends on a concrete AWS or HTTP client:
+## How we keep it safe
 
-- **`Planner`** — `BedrockPlanner` (Amazon Bedrock Converse API, tool use)
-  or `OfflinePlanner` (a deterministic script, no network, used in tests
-  and offline demos).
-- **`PayerClient`** — `StediClient` (real Stedi calls) or `FixtureClient`
-  (saved JSON responses, used in tests).
-- **`Store`** — `DynamoDBStore` or `LocalJSONStore` (a local JSON file;
-  used automatically whenever `TABLE_NAME` isn't set, so running this
-  project locally never requires AWS).
-- **`PMClient`** — talks to the mock practice-management system
-  (`backend/pm_system/`), with retry/backoff for transient failures.
+The rule of the project: **the AI decides what to do next, never what's true.**
 
-## What's implemented vs. what's planned
+- The AI **never does the math**. Patient estimates are calculated in ordinary, tested code.
+- The AI **never invents a number**. Every value it reports is checked against the insurer's own answer before it's used.
+- The AI **never sees who the patient is**. It only gets an appointment ID, the insurer, the procedure and the date. Names, birthdays and member IDs stay with the tools.
+- **Anything uncertain goes to a person.** Unknown, missing or conflicting information is always escalated, never filled in.
+- **Every number cites its source.** Each verified value records where it came from: the insurer's electronic response, or the rep's confirmed read-back on the call (with the call's reference number).
+- **Everything is logged**, so every decision can be reviewed step by step.
 
-**Implemented and tested today** (108 backend tests passing, 100% branch
-coverage on `calculator.py`/`validator.py`, 113 frontend tests passing):
+## Try it
 
-- Case data model, agent loop, and all of the safety-guard logic described
-  above (`calculator.py`, `validator.py`, the guard logic in `agent.py`)
-- Simulated phone-call tier, including hold timeouts, dropped-call redial,
-  misheard-number correction via read-back, and rep refusal — all under test
-- Live Stedi integration (real electronic eligibility calls, test-mode key)
-- Live Amazon Bedrock integration (`BedrockPlanner`, real tool-use calls) —
-  note: this requires an AWS account with Bedrock model access granted; the
-  code path, tests, and `OfflinePlanner` fallback are all in place, but it
-  has not been run end-to-end against the real Bedrock API in every
-  environment due to an account-level entitlement step
-- DynamoDB-backed persistence (`DynamoDBStore`), with `LocalJSONStore` as the
-  no-AWS-needed default
-- A FastAPI read API (`/health`, `/cases`, `/cases/{appt_id}`) over
-  whichever `Store` is configured
-- A Next.js dashboard that reads from that API: a case list, a per-case
-  detail view, and `/demo` — a three-scenario replay of recorded cases with
-  Polly-narrated audio (see the frontend's `README.md`). No write path at
-  all: it never calls Bedrock, Stedi, or the practice system at request
-  time, and never computes a dollar amount itself.
-- A mock practice-management system with retry/backoff, including a
-  simulated-outage path that flags "enter manually" instead of silently
-  dropping a verified case
-- **Deployed to AWS, but only as a read-only public demo, not the production
-  pipeline** — a small CDK stack (`infra/`) provisions a `coverage-agent-
-  demo-public` DynamoDB table (exactly 3 synthetic records), a Lambda running
-  the same FastAPI app behind an API Gateway HTTP API, and the Next.js
-  dashboard as a static export on AWS Amplify Hosting. See the Live demo
-  link above and `infra/README.md` for exactly what this does and doesn't
-  expose — it structurally cannot invoke Bedrock, Stedi, or Polly, and has
-  no write path.
+**On the web:** open the [live demo](https://main.d267yjufjz1jg9.amplifyapp.com).
 
-**Not yet built:**
+- **Agent Demo** replays three recorded cases step by step, including the insurer phone call (with audio):
+  - **Successful verification:** benefits confirmed on the call, estimate written.
+  - **Insurer refusal:** the rep won't talk to an automated caller, so the case goes to the coordinator.
+  - **Conflicting benefits:** the reported number doesn't match the insurer's, so the case is locked.
+- **Dashboard** shows the case list and the full record for each case.
 
-- The production pipeline from `docs/ARCHITECTURE.md` — ECS Fargate task,
-  weekly EventBridge Scheduler rule, Secrets Manager, CloudWatch alarms,
-  running the live agent unattended against real Bedrock/Stedi/DynamoDB.
-  This is a different, much larger thing than the deployed public demo
-  above; don't confuse the two (see `docs/IMPLEMENTATION_PLAN.md` Phase 6).
-- Real telephony (an actual phone call to a real insurer) — today's phone
-  tier is a realistic simulation (`phone/simulated_line.py`), not a live
-  call. `phone/connect_line.py` is an intentionally unimplemented
-  placeholder for a future Amazon Connect integration.
-- Medical (non-dental) plan support — the routing rules, math, and phone
-  questions are dental-specific for now.
+**Live run with the real AI:** `backend/scripts/live_bedrock_demo.py` runs a case end to end with Amazon Bedrock making the decisions and a real Stedi test-mode request, narrating each step as it happens. It uses real, billed AWS calls, so it's run deliberately (see the script for the required settings).
 
-See `docs/IMPLEMENTATION_PLAN.md` for the full phase-by-phase breakdown and
-acceptance criteria, and `docs/ARCHITECTURE.md` for the target deployed
-architecture.
+## What's real and what's simulated
 
-## Local setup
+This is a hackathon prototype, and we want to be clear about what's real.
 
-### Backend
+| Part | Status |
+|---|---|
+| Agent loop, safety checks, estimate math | Real code, with tests |
+| AI decision-making (Amazon Bedrock) | Real; the live script uses it. The website's three demo cases are replays of recorded runs. |
+| Electronic eligibility (Stedi) | Real API, in test mode |
+| Insurer phone calls | **Simulated.** No real insurer is ever called. The call voices are generated with Amazon Polly. |
+| Insurers shown in the demo | Fictional. No affiliation with any carrier. |
+| Patients and case data | Synthetic only. No real patient data anywhere. |
+| Practice-management system | A mock, built for this project |
 
-Requires Python 3.12.
+## What we'd build next
+
+- **A weekly automatic run on AWS**, checking every upcoming case without anyone starting it
+- **Real phone calls** through Amazon Connect, where insurers allow automated callers
+- **Medical insurance**, for procedures like infected or impacted wisdom teeth that are often billed to medical plans first, including anesthesia coverage
+- **A direct connection** to the practice's real scheduling and billing software
+
+## Built with
+
+- **Amazon Bedrock** for the agent's decisions (Claude Haiku 4.5)
+- **Amazon Polly** for the demo call audio
+- **AWS Lambda + API Gateway** for the read-only API
+- **Amazon DynamoDB** for case records
+- **AWS Amplify** for hosting the website
+- **Stedi** for electronic insurance eligibility checks
+- **Python 3.12 + FastAPI** for the backend, **Next.js + TypeScript** for the website
+
+## Run it on your computer
+
+No AWS account or API keys are needed. By default everything runs locally with sample data.
+
+**1. Backend** (needs Python 3.12)
 
 ```bash
 cd backend
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env   # see "Configuring environment variables" below
-pytest
-```
-
-Run the API locally:
-
-```bash
-# from backend/, with the venv active
+cp .env.example .env
+python scripts/seed_demo_cases.py      # creates the three demo cases
 uvicorn coverage_agent.api.main:app --reload --port 8000
 ```
 
-With `TABLE_NAME` unset in `.env` (the default), the API reads from a local
-JSON file instead of DynamoDB, so this works with no AWS credentials at all.
-To populate that file with a few demo cases first:
-
-```bash
-python scripts/seed_demo_cases.py
-```
-
-### Frontend
-
-Requires Node.js (see `frontend/package.json` for the Next.js/React
-versions in use).
+**2. Website** (needs Node.js 22 or newer), in a second terminal
 
 ```bash
 cd frontend
@@ -217,82 +148,21 @@ cp .env.local.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. The dashboard expects the backend API to be
-running (see above) at the URL set in `.env.local`.
+Then open **http://localhost:3000**.
 
-To run the frontend's checks:
+**Run the tests** (500+ backend tests, including the safety rules, and 140+ website tests)
 
 ```bash
-npm run test       # Vitest + React Testing Library
-npm run lint       # ESLint
-npx tsc --noEmit
-npm run build
+(cd backend && pytest)              # backend, with its venv active
+(cd frontend && npm run test)       # website
 ```
 
-## Configuring environment variables
+## Want the details?
 
-Nothing in this repository needs real credentials to run locally — the
-default configuration uses `LocalJSONStore`, `OfflinePlanner`/fixture data,
-and a simulated phone line, none of which touch AWS or the real internet.
+- [Technical overview](docs/TECHNICAL_OVERVIEW.md): architecture, every tool the agent can use, and the full setup and configuration guide
+- [Product spec](docs/coverageagentSPEC.md), [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md) and [risks](docs/RISKS.md)
+- [CLAUDE.md](CLAUDE.md): the project's non-negotiable safety rules and coding standards
 
-Both example files contain only placeholders or safe, non-secret defaults —
-never copy a real value into them:
+## License
 
-- **`backend/.env.example` → `backend/.env`** — covers Stedi, Bedrock/AWS,
-  persistence, and practice-management settings. Leave `STEDI_API_KEY`,
-  `TABLE_NAME`, and `AWS_PROFILE` unset unless you specifically need to
-  exercise the live Stedi/Bedrock/DynamoDB path; everything else has a
-  working default.
-- **`frontend/.env.local.example` → `frontend/.env.local`** — just the
-  backend API's base URL.
-
-If you do need a real Stedi key for local testing, it must be a **test-mode**
-key only — never a production key — and it belongs in your local `.env`
-file, never in a commit. `.env` and `.env.local` are both gitignored; only
-the `.example` files are tracked. The same applies to AWS credentials: use
-your normal local AWS credential chain (a named profile via `AWS_PROFILE`,
-or `aws configure`) rather than ever writing a key into a file in this repo.
-
-## Contributing
-
-This project is still early and moving across phases (see
-`docs/IMPLEMENTATION_PLAN.md`), so keep changes scoped to the phase they
-belong to.
-
-- Create a branch off `main` for your change (`git checkout -b
-  your-name/short-description`).
-- Keep commits focused; write tests first for anything touching
-  `calculator.py`, `validator.py`, or the guard logic in `agent.py` — see
-  `CLAUDE.md` for why those files are held to a stricter standard.
-- Run the backend (`pytest`, `ruff check`, `ruff format`, `mypy`) and
-  frontend (`npm run test`, `npm run lint`, `npx tsc --noEmit`) checks
-  before opening a PR.
-- Open a pull request against `main` and describe what phase or issue the
-  change addresses. Don't merge your own PR if someone else is available to
-  review it.
-- Never commit a real API key, AWS credential, or patient-identifying data —
-  this repo uses synthetic data only (see `CLAUDE.md`'s security
-  constraints).
-
-## Repository layout
-
-| Path | What it is |
-|---|---|
-| `docs/coverageagentSPEC.md` | Original product spec (a planning document — treat "built"/"done" language in it as aspirational, not current state) |
-| `docs/REQUIREMENTS.md` | Functional/non-functional requirements, MVP vs. stretch |
-| `docs/ARCHITECTURE.md` | Target AWS architecture and component design |
-| `docs/IMPLEMENTATION_PLAN.md` | Phased build plan with acceptance criteria |
-| `docs/RISKS.md` | Technical risks and mitigations |
-| `CLAUDE.md` | Coding standards, security constraints, testing requirements |
-| `backend/` | Python 3.12 agent core, FastAPI read API, mock practice-management system |
-| `frontend/` | Next.js + TypeScript read-only coordinator dashboard + public `/demo` replay — see `frontend/README.md` |
-| `infra/` | AWS CDK app — deployed, but only the read-only public demo stack. The production ECS/EventBridge pipeline is not built |
-| `infra/README.md` | What's deployed, its security boundaries, and the manual deployment process |
-
-## Safety rules this project will not compromise on
-
-See `CLAUDE.md` for the full list. In short: the model never does the
-arithmetic, never invents a coverage value, never sees patient-identifying
-data, and every number it reports is checked against an authoritative source
-before anything is written. Unknown or conflicting information always
-escalates to the coordinator rather than being guessed.
+[MIT](LICENSE)
