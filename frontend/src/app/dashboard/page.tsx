@@ -31,31 +31,40 @@ export default function DashboardPage() {
 
   return (
     <main className="page">
-      <header className="pageHeader">
-        <h1 className="pageTitle">Case dashboard</h1>
-        <p className="pageSubtitle">
-          Read-only view of dental benefit verification cases.
-        </p>
+      <header className="pageHero">
+        <div className="pageHeroInner">
+          <p className="pageKicker">Coordinator view</p>
+          <h1 className="pageTitle">
+            Case <em>dashboard</em>
+          </h1>
+          <p className="pageSubtitle">
+            Read-only view of dental benefit verification cases.
+          </p>
+        </div>
       </header>
 
-      <p className="demoBanner">
-        Demo mode: all cases shown here use synthetic fixtures and
-        simulated phone verification — never a real patient, real payer,
-        or real phone call. Use a scenario below to jump straight to one.
-      </p>
+      <div className="pageBody">
+        <p className="demoBanner">
+          Demo mode: all cases shown here use synthetic fixtures and
+          simulated phone verification. Never a real patient, real payer,
+          or real phone call. Two of the three cases were picked on purpose to
+          show how the agent handles failures, so they don&apos;t reflect how
+          often checks fail. Use a scenario below to jump straight to one.
+        </p>
 
-      {!error && cases !== null && <SummaryCards cases={cases} />}
+        {!error && cases !== null && <SummaryCards cases={cases} />}
 
-      <ScenarioSelector />
+        <ScenarioSelector />
 
-      {error && <ErrorState message={error} />}
-      {!error && cases === null && <LoadingState label="Loading cases…" />}
-      {!error && cases !== null && cases.length === 0 && (
-        <EmptyState label="No cases found. Run scripts/seed_demo_cases.py to generate the three demo scenarios." />
-      )}
-      {!error && cases !== null && cases.length > 0 && (
-        <CaseListTable cases={cases} />
-      )}
+        {error && <ErrorState message={error} />}
+        {!error && cases === null && <LoadingState label="Loading cases…" />}
+        {!error && cases !== null && cases.length === 0 && (
+          <EmptyState label="No cases found. Run scripts/seed_demo_cases.py to generate the three demo scenarios." />
+        )}
+        {!error && cases !== null && cases.length > 0 && (
+          <CaseListTable cases={cases} />
+        )}
+      </div>
     </main>
   );
 }

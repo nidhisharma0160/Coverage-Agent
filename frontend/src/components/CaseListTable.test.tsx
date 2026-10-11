@@ -20,7 +20,7 @@ describe("CaseListTable", () => {
     const record = makeFlaggedCase({ payer_id: null, procedure_codes: null });
     render(<CaseListTable cases={[record]} />);
 
-    const dashes = screen.getAllByText("—");
+    const dashes = screen.getAllByText("-");
     expect(dashes.length).toBeGreaterThanOrEqual(2);
   });
 });

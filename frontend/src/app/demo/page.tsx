@@ -10,30 +10,42 @@ export default function AgentDemoPage() {
 
   return (
     <main className="page">
-      <header className="pageHeader">
-        <h1 className="pageTitle">Agent demo</h1>
-        <p className="pageSubtitle">
-          Step-by-step replays of three recorded, persisted Coverage Agent
-          cases — one successful verification, and two cases that were
-          correctly flagged for human review rather than guessed at. Each
-          replay narrates a real case record; none of this is a new live
-          agent, Stedi, or Bedrock invocation.
-        </p>
+      <header className="pageHero">
+        <div className="pageHeroInner">
+          <p className="pageKicker">Recorded replays</p>
+          <h1 className="pageTitle">
+            Agent <em>demo</em>
+          </h1>
+          <p className="pageSubtitle">
+            Step-by-step replays of three recorded, persisted Coverage Agent
+            cases: one successful verification, and two cases that were
+            correctly flagged for human review rather than guessed at. Each
+            replay narrates a real case record; none of this is a new live
+            agent, Stedi, or Bedrock invocation.
+          </p>
+        </div>
       </header>
 
-      <DemoScenarioSelector
-        scenarios={DEMO_SCENARIOS}
-        selected={scenario}
-        onSelect={setScenario}
-      />
+      <div className="pageBody">
+        <DemoScenarioSelector
+          scenarios={DEMO_SCENARIOS}
+          selected={scenario}
+          onSelect={setScenario}
+        />
 
-      <p className="scenarioDescription">{scenario.shortExplanation}</p>
+        <p className="scenarioNote">
+          Two of these three cases were picked on purpose to show how the
+          agent handles failures. They don&apos;t reflect how often checks fail.
+        </p>
 
-      {/* key={scenario.apptId} forces a full remount on switch, which is
-          what stops any in-flight audio and resets every piece of replay
-          state — the same unmount-cleanup effect already relied on for
-          route changes, not a separate reset path. */}
-      <AgentDemoReplay key={scenario.apptId} scenario={scenario} />
+        <p className="scenarioDescription">{scenario.shortExplanation}</p>
+
+        {/* key={scenario.apptId} forces a full remount on switch, which is
+            what stops any in-flight audio and resets every piece of replay
+            state — the same unmount-cleanup effect already relied on for
+            route changes, not a separate reset path. */}
+        <AgentDemoReplay key={scenario.apptId} scenario={scenario} />
+      </div>
     </main>
   );
 }

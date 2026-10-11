@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fetchCase, ApiError } from "@/lib/api";
 import type { CaseRecord, ToolCallRecord } from "@/lib/types";
 import type { DemoScenario } from "@/lib/demoScenarios";
@@ -11,6 +11,9 @@ import { VerifiedBenefitPanel } from "@/components/VerifiedBenefitPanel";
 import { EstimatePanel } from "@/components/EstimatePanel";
 import { EscalationPanel } from "@/components/EscalationPanel";
 import { MismatchPanel } from "@/components/MismatchPanel";
+import { CallScene } from "@/components/CallScene";
+import { StepVisual } from "@/components/StepVisual";
+import { motion } from "motion/react";
 
 // This replay narrates a real, persisted CaseRecord for whichever demo
 // scenario is passed in — it is not a live agent run, and every fact shown
@@ -51,9 +54,9 @@ function explanationFor(entry: ToolCallRecord, record: CaseRecord): string {
 
   if (tool === "check_eligibility") {
     if (outcome.includes("unsupported")) {
-      return "The agent checks Stedi's electronic eligibility API first — the cheapest, fastest check. This payer doesn't support electronic eligibility at all, so the agent falls back to a phone call.";
+      return "The agent checks Stedi's electronic eligibility API first, the cheapest and fastest check. This payer doesn't support electronic eligibility at all, so the agent falls back to a phone call.";
     }
-    return "The agent calls Stedi's electronic eligibility API first — the cheapest, fastest check. The response confirms the plan is active but doesn't include every benefit field, so the agent moves on rather than guessing.";
+    return "The agent calls Stedi's electronic eligibility API first, the cheapest and fastest check. The response confirms the plan is active but doesn't include every benefit field, so the agent moves on rather than guessing.";
   }
 
   if (tool === "phone_insurer") {
@@ -66,19 +69,19 @@ function explanationFor(entry: ToolCallRecord, record: CaseRecord): string {
   if (tool === "submit_coverage") {
     const mismatch = record.escalation?.mismatches[0];
     if (outcome.includes("REJECTED") && mismatch) {
-      return `The agent reports ${fieldLabel(mismatch.field)} as ${String(mismatch.model_value)} — deterministic code checks this against what the insurer actually confirmed on the call (${String(mismatch.payer_value)}) and rejects the mismatch before anything is written.`;
+      return `The agent reports ${fieldLabel(mismatch.field)} as ${String(mismatch.model_value)}. Deterministic code checks this against what the insurer actually confirmed on the call (${String(mismatch.payer_value)}) and rejects the mismatch before anything is written.`;
     }
-    return "The agent reports the benefit values it was given. Deterministic code — not the model — checks each field against the insurer's confirmed values before anything is accepted.";
+    return "The agent reports the benefit values it was given. Deterministic code, not the model, checks each field against the insurer's confirmed values before anything is accepted.";
   }
 
   if (tool === "write_record") {
-    return "With validation passed, the patient's estimated portion is computed in plain code and the finished record is written — never a dollar amount the model invented itself.";
+    return "With validation passed, the patient's estimated portion is computed in plain code and the finished record is written. It's never a dollar amount the model invented itself.";
   }
 
   if (tool === "escalate") {
     return (
       record.escalation?.message ??
-      "Unknown or conflicting information is never guessed or defaulted — the case is handed to a coordinator instead."
+      "Unknown or conflicting information is never guessed or defaulted. The case is handed to a coordinator instead."
     );
   }
 
@@ -248,7 +251,13 @@ export function AgentDemoReplay({ scenario }: { scenario: DemoScenario }) {
     if (!audio) return undefined;
 
     audio.muted = muted;
-    audio.src = resolveAudioUrl(scenario.audioManifestUrl, line.audio_file);
+    // Only assign src when it's a different clip: assigning src (even the
+    // same URL) makes the browser reload the media, which stops a clip
+    // handlePlay() has just started inside the click — leaving the call
+    // silent and stuck on its first line when Play is pressed on this step.
+    if (!audio.src.endsWith(line.audio_file)) {
+      audio.src = resolveAudioUrl(scenario.audioManifestUrl, line.audio_file);
+    }
 
     const handleEnded = () => {
       if (phoneLineIndex + 1 < phoneAudioLines.length) {
@@ -316,7 +325,6 @@ export function AgentDemoReplay({ scenario }: { scenario: DemoScenario }) {
 
   const current = steps[stepIndex];
   const isFinalStep = stepIndex === lastIndex;
-  const progressPct = steps.length > 0 ? ((stepIndex + 1) / steps.length) * 100 : 0;
   const currentPhoneLine = isPhoneStep ? phoneAudioLines[phoneLineIndex] : undefined;
   const playLabel = !hasStarted ? "Play" : !playing ? "Resume" : "Play";
 
@@ -380,25 +388,119 @@ export function AgentDemoReplay({ scenario }: { scenario: DemoScenario }) {
     setStepIndex(index);
   }
 
+  // Stepped progress: the fill eases toward the next marker over the same
+  // duration the auto-advance timer uses, and during the call it advances
+  // line by line, so the bar always reflects where playback actually is.
+  const markerSpan = Math.max(steps.length - 1, 1);
+  let fillTarget = stepIndex;
+  if (playing && isPhoneStep && hasPhoneAudio) {
+    fillTarget = stepIndex + phoneLineIndex / phoneAudioLines.length;
+  } else if (playing && stepIndex < lastIndex) {
+    fillTarget = stepIndex + 1;
+  }
+  const fillPct = steps.length > 1 ? (fillTarget / markerSpan) * 100 : 100;
+  // Stage run bar: timed to the auto-advance on normal steps, line by line
+  // during the call, a quick fill when stepping manually, empty before Play.
+  const runBarTimed = playing && !(isPhoneStep && hasPhoneAudio) && stepIndex < lastIndex;
+  const runBarWidth = !hasStarted
+    ? "0%"
+    : playing && isPhoneStep && hasPhoneAudio
+      ? `${((phoneLineIndex + 1) / phoneAudioLines.length) * 100}%`
+      : "100%";
+  const fillDurationMs =
+    playing && !(isPhoneStep && hasPhoneAudio) && stepIndex < lastIndex
+      ? STEP_DURATION_MS
+      : 600;
+
   return (
-    <div>
-      <p className="simulatedTag">Replay of a recorded run — not a live agent invocation</p>
-      <p style={{ marginBottom: "1rem", fontSize: "0.9rem", color: "var(--muted)" }}>
-        This is a replay of a recorded synthetic demonstration case.
-      </p>
+    <div className="replay">
+      <div className="replayNotice">
+        <p className="simulatedTag">Replay of a recorded run, not a live agent invocation</p>
+        <p className="replayNoticeText">
+          This is a replay of a recorded synthetic demonstration case.
+        </p>
+      </div>
 
       {/* The real audio element — one at a time, src swapped per line.
           Captions are satisfied by the always-visible transcript below,
           which remains available regardless of mute state. */}
       <audio ref={audioRef} data-testid="replay-audio" />
 
+      {reducedMotion && (
+        <p className="demoBanner" role="status">
+          Reduced motion is enabled, so decorative animation is minimized.
+          Playback never starts on its own: press Play when you&apos;re
+          ready, and you can pause or step through manually at any time.
+        </p>
+      )}
+
+      <nav
+        className="stepper"
+        aria-label="Agent tool-call steps"
+        style={{ "--stepper-count": steps.length } as CSSProperties}
+      >
+        <div
+          className="stepperTrack"
+          role="progressbar"
+          aria-label="Replay progress"
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={stepIndex + 1}
+          aria-valuetext={`Step ${stepIndex + 1} of ${steps.length}`}
+        >
+          <motion.div
+            className={"stepperFill" + (playing ? " stepperFillLive" : "")}
+            initial={false}
+            animate={{ width: `${Math.min(fillPct, 100)}%` }}
+            transition={{
+              duration: fillDurationMs / 1000,
+              ease: fillDurationMs === STEP_DURATION_MS ? "linear" : [0.22, 1, 0.36, 1],
+            }}
+          />
+        </div>
+        <ol
+          className="stepperMarkers"
+          style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+        >
+          {steps.map((step, index) => (
+            <li key={`${step.tool}-${step.turn}`}>
+              <button
+                type="button"
+                className={
+                  "stepperMarker" +
+                  (index === stepIndex ? " stepperMarkerActive" : "") +
+                  (index < stepIndex ? " stepperMarkerDone" : "")
+                }
+                onClick={() => jumpToStep(index)}
+                aria-current={index === stepIndex ? "step" : undefined}
+              >
+                <span className="stepperDot" aria-hidden="true">
+                  {index < stepIndex ? (
+                    <svg viewBox="0 0 16 16">
+                      <path d="m4 8.5 2.5 2.5L12 5.5" />
+                    </svg>
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <span className="stepperLabel">{friendlyActionLabel(step.tool)}</span>
+                <span className="stepperTool">{step.tool}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
       <div className="replayControls" role="group" aria-label="Replay controls">
         <button
           type="button"
-          className="btn btnPrimary"
+          className={"btn btnPrimary btnPlay" + (!hasStarted ? " btnPlayInvite" : "")}
           onClick={handlePlay}
           disabled={playing}
         >
+          <svg className="btnPlayIcon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.5 3.2v9.6L12.8 8z" />
+          </svg>
           {playLabel}
         </button>
         <button type="button" className="btn btnSecondary" onClick={handlePause} disabled={!playing}>
@@ -423,132 +525,124 @@ export function AgentDemoReplay({ scenario }: { scenario: DemoScenario }) {
         >
           {muted ? "Unmute" : "Mute"}
         </button>
-        <div className="replayProgressTrack" aria-hidden="true">
-          <div className="replayProgressFill" style={{ width: `${progressPct}%` }} />
-        </div>
         <span className="replayProgressLabel">
           Step {stepIndex + 1} of {steps.length}
         </span>
       </div>
 
-      {reducedMotion && (
-        <p className="demoBanner" role="status">
-          Reduced motion is enabled — decorative animation is minimized.
-          Playback never starts on its own: press Play when you&apos;re
-          ready, and you can pause or step through manually at any time.
-        </p>
-      )}
+      <div className="replayStage" aria-live="polite">
+        {/* Per-step loading bar: fills over the step's on-screen time while
+            playing (line by line during the call), so every step visibly
+            runs. Decorative; progress is exposed by the stepper's
+            progressbar role. */}
+        <div className="stageRun" aria-hidden="true">
+          <span className="stageRunLabel">
+            {playing ? (
+              <>
+                <span className="stageRunPulse" />
+                Running step {stepIndex + 1}
+              </>
+            ) : hasStarted ? (
+              "Paused"
+            ) : (
+              "Ready - press Play"
+            )}
+          </span>
+          <div className="stageRunTrack">
+            <motion.span
+              key={`${stepIndex}-${playing}`}
+              className="stageRunFill"
+              initial={{ width: "0%" }}
+              animate={{ width: runBarWidth }}
+              transition={{
+                duration: runBarTimed ? STEP_DURATION_MS / 1000 : 1.2,
+                ease: runBarTimed ? "linear" : [0.22, 1, 0.36, 1],
+              }}
+            />
+          </div>
+        </div>
 
-      <div className="replayShell">
-        <ol className="replaySteps" aria-label="Agent tool-call steps">
-          {steps.map((step, index) => (
-            <li key={`${step.tool}-${step.turn}`}>
-              <button
-                type="button"
-                className={
-                  "replayStepButton" +
-                  (index === stepIndex ? " replayStepButtonActive" : "") +
-                  (index < stepIndex ? " replayStepButtonDone" : "")
-                }
-                onClick={() => jumpToStep(index)}
-                aria-current={index === stepIndex ? "step" : undefined}
-              >
-                <span className="replayStepIndex">{index + 1}</span>
-                <span>
-                  <span className="replayStepLabel">{friendlyActionLabel(step.tool)}</span>
-                  <br />
-                  <span className="replayStepTool">{step.tool}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-
-        <div className="replayStage" aria-live="polite">
-          <p className="replayStageEyebrow">Turn {current.turn}</p>
+        <div className="replayStageHead" key={stepIndex}>
+          <p className="replayStageEyebrow">Step {stepIndex + 1}</p>
           <h2 className="replayStageTitle">{friendlyActionLabel(current.tool)}</h2>
           <p className="replayStageExplanation">{current.explanation}</p>
-          <p className="fieldLabel">Recorded outcome</p>
-          <p className="fieldValue" style={{ marginBottom: "1rem" }}>
-            {current.outcomeSummary}
-          </p>
+          <div className="replayOutcome">
+            <p className="fieldLabel">Recorded outcome</p>
+            <p className="replayOutcomeValue">{current.outcomeSummary}</p>
+          </div>
+        </div>
 
-          {isPhoneStep && record.transcript && (
-            <>
-              <p
-                className="simulatedTag"
-                style={{ fontSize: "0.85rem", padding: "0.3rem 0.8rem" }}
-              >
-                SIMULATED INSURER CONVERSATION
-              </p>
+        {!isPhoneStep && (
+          <StepVisual
+            key={`viz-${stepIndex}-${playing}`}
+            tool={current.tool}
+            outcome={current.outcomeSummary}
+            record={record}
+            playing={playing}
+          />
+        )}
+
+        {isPhoneStep && record.transcript && (
+          <div className="replayCall">
+            <div className="replayCallHead">
+              <p className="simulatedTag">SIMULATED INSURER CONVERSATION</p>
               {currentPhoneLine && (
                 <p
-                  className="fieldLabel"
-                  style={{ marginBottom: "0.5rem" }}
+                  className="replayNowSpeaking"
                   aria-label={`Current speaker: ${currentPhoneLine.speaker}`}
                 >
                   Now speaking: {currentPhoneLine.speaker}
                 </p>
               )}
-              {audioErrorLine !== null && (
-                <p className="stateBlockError" style={{ padding: "0.5rem 0.75rem", marginBottom: "0.5rem" }}>
-                  Audio for one line could not be played; continuing with the
-                  transcript.
-                </p>
-              )}
-              <div
-                className="replayTranscript"
-                role="group"
-                aria-label="Accessible call transcript and captions"
-              >
-                {record.transcript.map((line, i) => {
-                  const isCurrent = currentPhoneLine?.index === i && hasPhoneAudio;
-                  return (
-                    <p
-                      key={i}
-                      style={
-                        isCurrent
-                          ? {
-                              background: "var(--teal-soft)",
-                              borderRadius: "6px",
-                              padding: "0.15rem 0.4rem",
-                              fontWeight: 700,
-                            }
-                          : undefined
-                      }
-                    >
-                      {line}
-                    </p>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          {current.tool === "submit_coverage" && record.verified_benefit && (
-            <VerifiedBenefitPanel benefit={record.verified_benefit} />
-          )}
-
-          {isFinalStep && (
-            <>
-              <p className="fieldLabel" style={{ marginTop: "1rem" }}>
-                Final status
+            </div>
+            {audioErrorLine !== null && (
+              <p className="stateBlockError replayAudioError">
+                Audio for one line could not be played; continuing with the
+                transcript.
               </p>
-              <p className="fieldValue" style={{ marginBottom: "1rem", fontWeight: 700 }}>
-                {record.status === "verified" ? "VERIFIED" : "FLAGGED"}
-              </p>
-              {record.status === "verified" && record.patient_portion && (
-                <EstimatePanel portion={record.patient_portion} />
-              )}
-              {record.status !== "verified" && record.escalation && (
-                <>
-                  <EscalationPanel escalation={record.escalation} />
-                  <MismatchPanel mismatches={record.escalation.mismatches} />
-                </>
-              )}
-            </>
-          )}
-        </div>
+            )}
+            <CallScene
+              transcript={record.transcript}
+              apptId={record.appt_id}
+              currentLineIndex={hasPhoneAudio && currentPhoneLine ? currentPhoneLine.index : null}
+              currentSpeaker={currentPhoneLine?.speaker ?? null}
+              playing={playing}
+              outcome={current.outcomeSummary.includes("failed") ? "refused" : "confirmed"}
+            />
+          </div>
+        )}
+
+        {current.tool === "submit_coverage" && record.verified_benefit && (
+          <VerifiedBenefitPanel benefit={record.verified_benefit} />
+        )}
+
+        {isFinalStep && (
+          <div className="replayFinal">
+            <p className="fieldLabel">Final status</p>
+            <p
+              className={
+                "replayFinalStatus " +
+                (record.status === "verified" ? "replayFinalVerified" : "replayFinalFlagged")
+              }
+            >
+              {record.status === "verified" ? "VERIFIED" : "FLAGGED"}
+            </p>
+            {record.status === "verified" && record.patient_portion && (
+              <EstimatePanel
+                portion={record.patient_portion}
+                apptId={record.appt_id}
+                procedureCodes={record.procedure_codes}
+                issuedAt={record.updated_at}
+              />
+            )}
+            {record.status !== "verified" && record.escalation && (
+              <>
+                <EscalationPanel escalation={record.escalation} />
+                <MismatchPanel mismatches={record.escalation.mismatches} />
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

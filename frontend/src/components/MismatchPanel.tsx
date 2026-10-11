@@ -19,8 +19,8 @@ export function MismatchPanel({ mismatches }: { mismatches: FieldMismatch[] }) {
 
   return (
     <div className="card">
-      <h2 className="cardTitle">Mismatch detected — human review required</h2>
-      <div className="tableWrapper">
+      <h2 className="cardTitle">Mismatch detected: human review required</h2>
+      <div className="tableWrapper" role="region" aria-label="Mismatched fields" tabIndex={0}>
         <table className="caseTable">
           <thead>
             <tr>
