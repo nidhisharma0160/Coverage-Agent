@@ -152,10 +152,10 @@ relax these — if a rule seems wrong, raise it with the user, don't route aroun
 Monorepo:
 - `backend/` — Python 3.12 agent core, FastAPI read API (`src/coverage_agent/`),
   mock practice-management system (`pm_system/`), fixtures, tests
-- `frontend/` — Next.js + TypeScript coordinator dashboard (not yet initialized;
-  later phase)
-- `infra/` — AWS CDK app: ECS Fargate, EventBridge Scheduler, DynamoDB, Secrets
-  Manager, CloudWatch (not yet initialized; later phase)
+- `frontend/` — Next.js + TypeScript read-only coordinator dashboard and public
+  `/demo` replay
+- `infra/` — AWS CDK app for the read-only public demo stack (see "Project
+  status" above); the ECS Fargate/EventBridge production pipeline is not built
 - `docs/` — spec, requirements, architecture, implementation plan, risks
 
 Core flow: EventBridge Scheduler → ECS Fargate task → per-case loop in `agent.py`
