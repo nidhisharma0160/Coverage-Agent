@@ -1,3 +1,5 @@
+import { Reveal } from "./Reveal";
+
 const STEPS: { title: string; text: string; simulated?: boolean }[] = [
   {
     title: "Clinic appointment",
@@ -5,7 +7,7 @@ const STEPS: { title: string; text: string; simulated?: boolean }[] = [
   },
   {
     title: "Bedrock agent",
-    text: "An Amazon Bedrock model (Claude Haiku 4.5) chooses the next action — it never does the math and never sees patient identifiers.",
+    text: "An Amazon Bedrock model (Claude Haiku 4.5) chooses the next action. It never does the math and never sees patient identifiers.",
   },
   {
     title: "Stedi eligibility API",
@@ -13,7 +15,7 @@ const STEPS: { title: string; text: string; simulated?: boolean }[] = [
   },
   {
     title: "Simulated insurer follow-up",
-    text: "When electronic data is incomplete, a simulated phone call fills in what's missing — not a real call to a real insurer.",
+    text: "When electronic data is incomplete, a simulated phone call fills in what's missing, not a real call to a real insurer.",
     simulated: true,
   },
   {
@@ -22,45 +24,40 @@ const STEPS: { title: string; text: string; simulated?: boolean }[] = [
   },
   {
     title: "Case result and audit trail",
-    text: "A verified estimate is recorded, or the case is flagged for a human — either way, with a full, reviewable trail.",
+    text: "A verified estimate is recorded, or the case is flagged for a human. Either way, there's a full, reviewable trail.",
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="section sectionSurface">
-      <div className="sectionHeader">
-        <p className="sectionEyebrow">How it works</p>
-        <h2 className="sectionHeadline">One workflow, six steps</h2>
-        <p className="sectionSubtext">
+    <section id="how-it-works" className="homePanel stepsPanel">
+      <Reveal className="homeHeader">
+        <p className="homeKicker">How it works</p>
+        <h2 className="homeTitle">
+          One workflow, <em>six steps</em>
+        </h2>
+        <p className="homeLede">
           This is a working prototype: electronic checks run against a real
           test-mode API, and the insurer phone step is simulated rather than
           a live call. No production clinic integration exists yet.
         </p>
-      </div>
-      <div className="workflow">
+      </Reveal>
+      <ol className="stepsList">
         {STEPS.map((step, index) => (
-          <div key={step.title} style={{ display: "flex", alignItems: "center" }}>
-            <div className="workflowStep">
-              <span className="workflowStepIndex">{index + 1}</span>
-              <div className="workflowStepTitle">
-                {step.title}
-                {step.simulated && (
-                  <span className="simulatedTag" style={{ display: "block", marginTop: "0.35rem" }}>
-                    Simulated
-                  </span>
-                )}
-              </div>
-              <p className="workflowStepText">{step.text}</p>
-            </div>
-            {index < STEPS.length - 1 && (
-              <span className="workflowArrow" aria-hidden="true">
-                →
+          <li key={step.title} className="stepsItem">
+            <Reveal delay={(index % 3) * 90} className="stepCard">
+              <span className="stepNumber" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
               </span>
-            )}
-          </div>
+              <h3 className="stepTitle">
+                {step.title}
+                {step.simulated && <span className="stepTag">Simulated</span>}
+              </h3>
+              <p className="stepText">{step.text}</p>
+            </Reveal>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

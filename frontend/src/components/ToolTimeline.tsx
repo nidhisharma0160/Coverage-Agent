@@ -56,12 +56,12 @@ export function ToolTimeline({
     <>
       <PlannerProvenanceNote plannerSource={plannerSource} />
       <ol className="timeline">
-        {trace.map((entry) => {
+        {trace.map((entry, index) => {
           const kind = classifyOutcome(entry.outcome_summary);
           return (
             <li className="timelineItem" key={`${entry.turn}-${entry.tool}`}>
               <div className="timelineTurn">
-                Turn {entry.turn} · {formatTimestamp(entry.timestamp)}
+                Step {index + 1} · {formatTimestamp(entry.timestamp)}
               </div>
               <div className="timelineAction">
                 <span className="timelineActionLabel">

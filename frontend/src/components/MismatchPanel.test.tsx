@@ -18,7 +18,7 @@ describe("MismatchPanel", () => {
     );
 
     expect(
-      screen.getByText("Mismatch detected — human review required"),
+      screen.getByText("Mismatch detected: human review required"),
     ).toBeInTheDocument();
     expect(screen.getByText("Annual max remaining")).toBeInTheDocument();
     expect(screen.getByText("1000.00")).toBeInTheDocument();

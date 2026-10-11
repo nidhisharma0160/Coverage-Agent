@@ -6,7 +6,7 @@ import { formatTimestamp } from "@/lib/format";
 
 export function CaseListTable({ cases }: { cases: CaseRecord[] }) {
   return (
-    <div className="tableWrapper">
+    <div className="tableWrapper" role="region" aria-label="Case list" tabIndex={0}>
       <table className="caseTable">
         <caption className="visuallyHidden">
           Coverage Agent case list, one row per appointment
@@ -32,8 +32,8 @@ export function CaseListTable({ cases }: { cases: CaseRecord[] }) {
                   {c.appt_id}
                 </Link>
               </td>
-              <td>{c.payer_id ?? "—"}</td>
-              <td>{c.procedure_codes?.join(", ") ?? "—"}</td>
+              <td>{c.payer_id ?? "-"}</td>
+              <td>{c.procedure_codes?.join(", ") ?? "-"}</td>
               <td>
                 <StatusBadge status={c.status} />
               </td>
