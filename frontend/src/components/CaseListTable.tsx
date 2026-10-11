@@ -3,6 +3,7 @@ import type { CaseRecord } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
 import { DataSourceBadge } from "./DataSourceBadge";
 import { formatTimestamp } from "@/lib/format";
+import { insurerNameForPayerId } from "@/lib/insurers";
 
 export function CaseListTable({ cases }: { cases: CaseRecord[] }) {
   return (
@@ -32,7 +33,7 @@ export function CaseListTable({ cases }: { cases: CaseRecord[] }) {
                   {c.appt_id}
                 </Link>
               </td>
-              <td>{c.payer_id ?? "—"}</td>
+              <td>{insurerNameForPayerId(c.payer_id)}</td>
               <td>{c.procedure_codes?.join(", ") ?? "—"}</td>
               <td>
                 <StatusBadge status={c.status} />

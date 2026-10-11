@@ -11,6 +11,7 @@ import { VerifiedBenefitPanel } from "@/components/VerifiedBenefitPanel";
 import { EstimatePanel } from "@/components/EstimatePanel";
 import { EscalationPanel } from "@/components/EscalationPanel";
 import { MismatchPanel } from "@/components/MismatchPanel";
+import { insurerNameForPayerId, SIMULATED_INSURER_DISCLAIMER } from "@/lib/insurers";
 
 // This replay narrates a real, persisted CaseRecord for whichever demo
 // scenario is passed in — it is not a live agent run, and every fact shown
@@ -481,6 +482,9 @@ export function AgentDemoReplay({ scenario }: { scenario: DemoScenario }) {
               >
                 SIMULATED INSURER CONVERSATION
               </p>
+              <p className="fieldLabel" style={{ marginBottom: "0.5rem" }}>
+                Calling: {insurerNameForPayerId(record.payer_id)}
+              </p>
               {currentPhoneLine && (
                 <p
                   className="fieldLabel"
@@ -522,6 +526,7 @@ export function AgentDemoReplay({ scenario }: { scenario: DemoScenario }) {
                   );
                 })}
               </div>
+              <p className="simulatedInsurerDisclaimer">{SIMULATED_INSURER_DISCLAIMER}</p>
             </>
           )}
 

@@ -19,6 +19,13 @@ No write path exists anywhere in this app — it never calls Bedrock, Stedi,
 Polly, or the practice-management system at request time, and never computes
 or displays a dollar amount itself (all math comes from the persisted record).
 
+All insurer names shown anywhere in this app are fictional ("Harborview
+Dental (HD)", "Northbay Dental (NB)" — see `src/lib/insurers.ts`) and every
+phone conversation is simulated and synthesized, never a real call to a
+real carrier. An unrecognized payer id always renders as "Insurance
+carrier" — never derived from the id string. See the top-level README's
+"Responsible AI disclosure" for the full statement.
+
 **Live**: https://main.d267yjufjz1jg9.amplifyapp.com (see `infra/README.md`
 for what's actually deployed and what it can't do).
 

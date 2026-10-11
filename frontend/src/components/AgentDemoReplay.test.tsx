@@ -17,7 +17,7 @@ vi.mock("@/lib/api", async () => {
 });
 
 const MOCK_TRANSCRIPT = [
-  "SYSTEM: Dialing METLIFE_INCOMPLETE to verify benefits.",
+  "SYSTEM: Dialing HARBORVIEW_INCOMPLETE to verify benefits.",
   "AGENT: Hello, this is an automated assistant.",
   "REPRESENTATIVE: Yes, go ahead.",
 ];
@@ -25,7 +25,7 @@ const MOCK_TRANSCRIPT = [
 const MOCK_MANIFEST = {
   appt_id: "DEMO-A-SUCCESS",
   lines: [
-    { index: 0, speaker: "SYSTEM", text: "Dialing METLIFE_INCOMPLETE to verify benefits.", audio_file: null, duration_ms: null },
+    { index: 0, speaker: "SYSTEM", text: "Dialing HARBORVIEW_INCOMPLETE to verify benefits.", audio_file: null, duration_ms: null },
     { index: 1, speaker: "AGENT", text: "Hello, this is an automated assistant.", audio_file: "line-01-agent.mp3", duration_ms: null },
     { index: 2, speaker: "REPRESENTATIVE", text: "Yes, go ahead.", audio_file: "line-02-representative.mp3", duration_ms: null },
   ],

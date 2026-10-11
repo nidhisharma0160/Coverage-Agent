@@ -1222,3 +1222,12 @@ table.caseTable {
   color: var(--muted);
   margin-bottom: 1.25rem;
 }
+
+/* --- Responsible AI disclaimer ----------------------------------------- */
+
+.simulatedInsurerDisclaimer {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}

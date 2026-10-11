@@ -188,11 +188,29 @@ re-run step 3–4 with the previous build, or use the Amplify console's
 ## Known limitation
 
 The actual response-shape of the three demo records (one VERIFIED from
-`METLIFE_INCOMPLETE`, two FLAGGED) was produced by `scripts/seed_demo_cases.py`
+`HARBORVIEW_INCOMPLETE`, two FLAGGED — one from `NORTHBAY_UNSUPPORTED`, one
+also from `HARBORVIEW_INCOMPLETE`) was produced by `scripts/seed_demo_cases.py`
 offline, locally, and re-created by `scripts/seed_demo_public_table.py` against
 the new table — both are deterministic/offline and produce identical output
 each run, so there's no drift risk between the local dashboard dev experience
-and the public one.
+and the public one. These are our own synthetic fixture identifiers, displayed
+in the UI as the fictional carriers "Harborview Dental (HD)" and "Northbay
+Dental (NB)" — see `frontend/src/lib/insurers.ts` and the Responsible AI
+disclosure in the top-level README.
+
+## Carrier-name migration (pending approval, not yet applied)
+
+The three live public records were originally seeded using real-carrier-
+shaped payer ids (`METLIFE_INCOMPLETE`, `DELTA_UNSUPPORTED`). A Responsible
+AI cleanup renamed these to fictional ids (`HARBORVIEW_INCOMPLETE`,
+`NORTHBAY_UNSUPPORTED`) everywhere in the codebase and in a fresh local
+seed — but **the live public table itself has not been migrated yet**.
+`scripts/migrate_public_demo_carriers.py --dry-run` (read-only, already
+run and verified against the live table) shows the exact, narrow diff;
+`--apply` (not yet run) backs up the three records, applies the same diff
+with an optimistic-concurrency conditional write, and verifies the result;
+`--rollback <backup path>` restores from that backup. See that script's
+module docstring for the full design.
 
 ## `/demo` audio (Amazon Polly)
 

@@ -5,7 +5,7 @@
     {
       "index": 0,
       "speaker": "SYSTEM",
-      "text": "Dialing METLIFE_INCOMPLETE to verify benefits for appointment DEMO-C-CONFLICT.",
+      "text": "Dialing HARBORVIEW_INCOMPLETE to verify benefits for appointment DEMO-C-CONFLICT.",
       "audio_file": null,
       "duration_ms": null
     },
@@ -194,9 +194,9 @@
     {
       "index": 27,
       "speaker": "REPRESENTATIVE",
-      "text": "Yes, it's REF-METLIFE-0001.",
+      "text": "Yes, it's REF-HARBORVIEW-0001.",
       "audio_file": "/audio/demo-a-success/line-27-representative.mp3",
-      "duration_ms": null
+      "duration_ms": 2856
     },
     {
       "index": 28,

@@ -17,6 +17,7 @@ import { MismatchPanel } from "@/components/MismatchPanel";
 import { PmWriteBackCard } from "@/components/PmWriteBackCard";
 import { LoadingState, ErrorState } from "@/components/StateBlocks";
 import { findTraceEntry } from "@/lib/trace";
+import { insurerNameForPayerId } from "@/lib/insurers";
 
 // Split out of page.tsx (Phase 6 static export) so page.tsx itself can
 // stay a Server Component and export generateStaticParams — a "use
@@ -81,7 +82,7 @@ function CaseDetail({ record }: { record: CaseRecord }) {
       <header className="pageHeader">
         <h1 className="pageTitle">{record.appt_id}</h1>
         <p className="pageSubtitle">
-          {record.payer_id ?? "Unknown payer"} ·{" "}
+          {insurerNameForPayerId(record.payer_id)} ·{" "}
           {record.procedure_codes?.join(", ") ?? "Unknown procedure"}
         </p>
         <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>

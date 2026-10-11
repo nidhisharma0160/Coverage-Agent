@@ -97,4 +97,27 @@ describe("AgentDemoPage", () => {
     expect(screen.getByText(/confirmed a \$1,000\.00 remaining annual maximum/i)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/step 1 of 4/i)).toBeInTheDocument());
   });
+
+  it("never renders a real carrier name on any of the three scenarios (Responsible AI)", async () => {
+    const user = userEvent.setup();
+    const realCarrierNames = /metlife|delta dental|cigna|aetna|guardian|ameritas|anthem|united ?healthcare/i;
+    render(<AgentDemoPage />);
+
+    await waitFor(() => expect(screen.getByText(/step 1 of 4/i)).toBeInTheDocument());
+    expect(document.body.textContent).not.toMatch(realCarrierNames);
+    await user.click(screen.getByRole("button", { name: "Step forward" })); // -> phone step
+    expect(screen.getByText("Calling: Harborview Dental (HD)")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(realCarrierNames);
+
+    await user.click(screen.getByRole("tab", { name: /insurer refusal/i }));
+    await waitFor(() => expect(screen.getByText(/step 1 of 3/i)).toBeInTheDocument());
+    expect(document.body.textContent).not.toMatch(realCarrierNames);
+    await user.click(screen.getByRole("button", { name: "Step forward" })); // -> phone step
+    expect(screen.getByText("Calling: Northbay Dental (NB)")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(realCarrierNames);
+
+    await user.click(screen.getByRole("tab", { name: /conflicting benefits/i }));
+    await waitFor(() => expect(screen.getByText(/step 1 of 4/i)).toBeInTheDocument());
+    expect(document.body.textContent).not.toMatch(realCarrierNames);
+  });
 });

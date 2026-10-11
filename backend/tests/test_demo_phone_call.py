@@ -59,7 +59,7 @@ def _run(
 class TestScenarioOneSuccessfulFallback:
     def test_verifies_with_the_expected_amount(self, tmp_path: Path) -> None:
         record, phone_client, pm_client = _run(
-            "METLIFE_INCOMPLETE", "DEMO-1", demo._clean_fallback_planner(), tmp_path
+            "HARBORVIEW_INCOMPLETE", "DEMO-1", demo._clean_fallback_planner(), tmp_path
         )
 
         assert record.status == CaseStatus.VERIFIED
@@ -74,7 +74,7 @@ class TestScenarioOneSuccessfulFallback:
 class TestScenarioTwoIncompleteVerification:
     def test_representative_refusal_escalates(self, tmp_path: Path) -> None:
         record, phone_client, pm_client = _run(
-            "DELTA_UNSUPPORTED", "DEMO-2", demo._refused_call_planner(), tmp_path
+            "NORTHBAY_UNSUPPORTED", "DEMO-2", demo._refused_call_planner(), tmp_path
         )
 
         assert record.status == CaseStatus.FLAGGED
@@ -88,7 +88,7 @@ class TestScenarioTwoIncompleteVerification:
 class TestScenarioThreeInsurerModelDisagreement:
     def test_locks_and_escalates_without_writing(self, tmp_path: Path) -> None:
         record, phone_client, pm_client = _run(
-            "METLIFE_INCOMPLETE", "DEMO-3", demo._disagreement_planner(), tmp_path
+            "HARBORVIEW_INCOMPLETE", "DEMO-3", demo._disagreement_planner(), tmp_path
         )
 
         assert record.status == CaseStatus.FLAGGED
@@ -104,7 +104,7 @@ class TestScenarioThreeInsurerModelDisagreement:
 class TestPlaybackNeverAffectsOutcome:
     def test_mock_speech_adapter_renders_full_dialogue_without_errors(self, tmp_path: Path) -> None:
         _, phone_client, _ = _run(
-            "METLIFE_INCOMPLETE", "DEMO-1", demo._clean_fallback_planner(), tmp_path
+            "HARBORVIEW_INCOMPLETE", "DEMO-1", demo._clean_fallback_planner(), tmp_path
         )
         assert phone_client.last_result is not None
 
@@ -122,7 +122,7 @@ class TestPlaybackNeverAffectsOutcome:
         speech = MockSpeechAdapter()
         demo.run_scenario(
             "successful fallback to phone",
-            demo._demo_appointment("METLIFE_INCOMPLETE", "DEMO-LABEL-TEST"),
+            demo._demo_appointment("HARBORVIEW_INCOMPLETE", "DEMO-LABEL-TEST"),
             demo._clean_fallback_planner(),
             speech,
             None,
@@ -152,10 +152,10 @@ class _AlwaysFailingAudioAdapter(SpeechAdapter):
         )
 
 
-def _metlife_phone_result() -> PhoneCheckResult:
+def _harborview_phone_result() -> PhoneCheckResult:
     brief = ModelBrief(
         appt_id="A1",
-        payer_id="METLIFE_INCOMPLETE",
+        payer_id="HARBORVIEW_INCOMPLETE",
         procedure_codes=["D7140"],
         visit_date=date(2026, 10, 12),
     )
@@ -203,7 +203,7 @@ class TestPlaybackOrdering:
     def test_plays_voiced_turns_in_dialogue_order_only(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        result = _metlife_phone_result()
+        result = _harborview_phone_result()
         assert result.success is True
 
         played: list[Path] = []
@@ -226,7 +226,7 @@ class TestPlaybackOrdering:
     def test_system_turns_never_trigger_synthesis_or_playback(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        result = _metlife_phone_result()
+        result = _harborview_phone_result()
         synthesized: list[str] = []
 
         class _TrackingAdapter(SpeechAdapter):
@@ -245,7 +245,7 @@ class TestPlaybackFailureFallsBackToTranscriptOnly:
     def test_playback_failure_does_not_raise_and_notes_fallback(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        result = _metlife_phone_result()
+        result = _harborview_phone_result()
         monkeypatch.setattr(demo, "play_audio_file", lambda path: False)
 
         demo._play_dialogue(result, _AlwaysAudioAdapter(), tmp_path, play_audio=True)
@@ -258,7 +258,7 @@ class TestPlaybackFailureFallsBackToTranscriptOnly:
     def test_synthesis_failure_never_calls_playback_and_keeps_transcript(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        result = _metlife_phone_result()
+        result = _harborview_phone_result()
         called: list[Path] = []
 
         def _record_and_succeed(path: Path) -> bool:
@@ -279,7 +279,7 @@ class TestNoPlaybackIsFileGenerationOnly:
     def test_play_audio_false_writes_files_but_never_plays(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        result = _metlife_phone_result()
+        result = _harborview_phone_result()
         called: list[Path] = []
 
         def _record_and_succeed(path: Path) -> bool:
@@ -311,19 +311,19 @@ class TestScenarioAudioIsolatedPerSubdirectory:
         scenarios = [
             (
                 "successful fallback to phone",
-                "METLIFE_INCOMPLETE",
+                "HARBORVIEW_INCOMPLETE",
                 "DEMO-1",
                 demo._clean_fallback_planner(),
             ),
             (
                 "incomplete verification (representative refused)",
-                "DELTA_UNSUPPORTED",
+                "NORTHBAY_UNSUPPORTED",
                 "DEMO-2",
                 demo._refused_call_planner(),
             ),
             (
                 "insurer/model disagreement",
-                "METLIFE_INCOMPLETE",
+                "HARBORVIEW_INCOMPLETE",
                 "DEMO-3",
                 demo._disagreement_planner(),
             ),
@@ -358,7 +358,7 @@ class TestScenarioAudioIsolatedPerSubdirectory:
 
         demo.run_scenario(
             "scenario a",
-            demo._demo_appointment("METLIFE_INCOMPLETE", "DEMO-A"),
+            demo._demo_appointment("HARBORVIEW_INCOMPLETE", "DEMO-A"),
             demo._clean_fallback_planner(),
             speech,
             audio_dir,
@@ -366,7 +366,7 @@ class TestScenarioAudioIsolatedPerSubdirectory:
         )
         demo.run_scenario(
             "scenario b",
-            demo._demo_appointment("METLIFE_INCOMPLETE", "DEMO-B"),
+            demo._demo_appointment("HARBORVIEW_INCOMPLETE", "DEMO-B"),
             demo._clean_fallback_planner(),
             speech,
             audio_dir,

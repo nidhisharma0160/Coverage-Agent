@@ -132,7 +132,7 @@ class TestGuardAllowsAtMostOnePhoneAttempt:
         )
         agent, _, phone_client = make_agent(planner, tmp_path)
 
-        record = agent.run_case(appointment("METLIFE_INCOMPLETE"))
+        record = agent.run_case(appointment("HARBORVIEW_INCOMPLETE"))
 
         assert record.status == CaseStatus.FLAGGED
         assert phone_client.calls == 1
@@ -569,7 +569,7 @@ class TestEscalationCodeContractPreservesAuthoritativeFailure:
             ),
         )
 
-        record = agent.run_case(appointment("DELTA_UNSUPPORTED"))
+        record = agent.run_case(appointment("NORTHBAY_UNSUPPORTED"))
 
         assert record.status == CaseStatus.FLAGGED
         assert record.escalation is not None
@@ -607,7 +607,7 @@ class TestEscalationCodeContractPreservesAuthoritativeFailure:
             ),
         )
 
-        record = agent.run_case(appointment("DELTA_UNSUPPORTED"))
+        record = agent.run_case(appointment("NORTHBAY_UNSUPPORTED"))
 
         assert record.status == CaseStatus.FLAGGED
         assert record.escalation is not None
@@ -653,7 +653,7 @@ class TestEscalationCodeContractPreservesAuthoritativeFailure:
             ),
         )
 
-        record = agent.run_case(appointment("DELTA_UNSUPPORTED"))
+        record = agent.run_case(appointment("NORTHBAY_UNSUPPORTED"))
 
         assert record.status == CaseStatus.FLAGGED
         assert record.patient_portion is None

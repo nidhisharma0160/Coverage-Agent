@@ -36,6 +36,43 @@ call Bedrock, Stedi, or Polly, and has no write path (see
 pipeline described later in this README — see "What's implemented vs. what's
 planned."
 
+## Responsible AI disclosure
+
+> All insurer interactions in the public demo are simulated. Phone
+> conversations, representative behavior, and refusal scenarios are
+> scripted, with synthesized voices. No real insurance carrier was
+> contacted by phone. All displayed carrier names are fictional, and all
+> patient and case data is synthetic.
+
+Concretely, in every public-facing surface (the dashboard, `/demo`, and the
+static export):
+
+- **Real**: the separate live-demo script (`backend/scripts/
+  live_bedrock_demo.py`) genuinely calls Amazon Bedrock (Claude Haiku 4.5,
+  tool use) and Stedi's **test-mode** eligibility API — see "What's
+  implemented vs. what's planned" below. Neither is ever invoked by the
+  public dashboard/demo at request time.
+- **Simulated, not real**: the insurer phone call in all three public
+  scenarios (`SimulatedPhoneClient`) — scripted dialogue, synthesized with
+  Amazon Polly, never a real call to a real insurer.
+- **Fictional, not real, carrier names**: the public demo's two synthetic
+  payers display as **Harborview Dental (HD)** and **Northbay Dental
+  (NB)** — see `frontend/src/lib/insurers.ts`. Their internal identifiers
+  (`HARBORVIEW_INCOMPLETE`, `NORTHBAY_UNSUPPORTED`) are our own synthetic
+  fixture names, not real payer IDs. An unrecognized payer id is always
+  shown as "Insurance carrier" — the UI never derives a name from the id
+  string itself. No real carrier logo, trademark, or brand color is used
+  anywhere in this project.
+- **Synthetic, not real, patient/case data**: every public demo record
+  uses a fabricated patient and appointment; `docs/coverageagentSPEC.md`,
+  `docs/RISKS.md`, and `docs/IMPLEMENTATION_PLAN.md` occasionally name
+  *real* carriers Stedi's test-mode API documents mocks for (MetLife,
+  Cigna, Ameritas, etc.) — those are factual descriptions of Stedi's own
+  external test catalog, not carrier names used anywhere in a displayed
+  demo record.
+- **Mock, not real, write-back**: `write_record` writes to an in-repo mock
+  practice-management system (`backend/pm_system/`), never a real one.
+
 ## How it works
 
 For each case, an agent loop (`backend/src/coverage_agent/agent.py`) asks a

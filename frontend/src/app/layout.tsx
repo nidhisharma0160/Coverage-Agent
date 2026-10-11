@@ -17,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="siteFooter">
           Coverage Agent is a prototype. All case data on this site is
           synthetic; the insurer phone step is simulated, not a real call.
+          Simulated insurers. No affiliation with any carrier.
         </footer>
       </body>
     </html>

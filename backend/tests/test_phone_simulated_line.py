@@ -22,10 +22,10 @@ FIXTURES_DIR = str(Path(__file__).resolve().parents[1] / "fixtures" / "phone")
 
 class TestLoadCallScript:
     def test_loads_ok_script_with_all_fields(self) -> None:
-        script = load_call_script(FIXTURES_DIR, "METLIFE_INCOMPLETE")
+        script = load_call_script(FIXTURES_DIR, "HARBORVIEW_INCOMPLETE")
 
         assert script.disposition == "ok"
-        assert script.call_reference_number == "REF-METLIFE-0001"
+        assert script.call_reference_number == "REF-HARBORVIEW-0001"
         assert script.fields["active"].value is True
         assert script.fields["coinsurance_percent"].value == Decimal("0.8")
 
@@ -82,7 +82,7 @@ class TestFormatSpokenValue:
 class TestSimulatedInsurerLineBasicMechanics:
     def test_navigate_menu_true_for_ok_disposition(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("METLIFE_INCOMPLETE")
+        line.dial("HARBORVIEW_INCOMPLETE")
         assert line.navigate_menu() is True
 
     def test_navigate_menu_false_for_ivr_dead_end(self) -> None:
@@ -92,12 +92,12 @@ class TestSimulatedInsurerLineBasicMechanics:
 
     def test_disclose_true_for_ok_disposition(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("METLIFE_INCOMPLETE")
+        line.dial("HARBORVIEW_INCOMPLETE")
         assert line.disclose_automated_assistant() is True
 
     def test_disclose_false_for_rep_refused(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("DELTA_UNSUPPORTED")
+        line.dial("NORTHBAY_UNSUPPORTED")
         assert line.disclose_automated_assistant() is False
 
     def test_wait_on_hold_returns_scripted_minutes(self) -> None:
@@ -107,8 +107,8 @@ class TestSimulatedInsurerLineBasicMechanics:
 
     def test_get_call_reference_number(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("METLIFE_INCOMPLETE")
-        assert line.get_call_reference_number() == "REF-METLIFE-0001"
+        line.dial("HARBORVIEW_INCOMPLETE")
+        assert line.get_call_reference_number() == "REF-HARBORVIEW-0001"
 
     def test_using_line_before_dial_raises(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
@@ -119,7 +119,7 @@ class TestSimulatedInsurerLineBasicMechanics:
 class TestAskQuestionAnswerShapes:
     def test_confirmed_answer_text(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("METLIFE_INCOMPLETE")
+        line.dial("HARBORVIEW_INCOMPLETE")
         text = line.ask_question("active", "Is the plan active?")
         assert "active" in text.lower()
 
@@ -159,17 +159,17 @@ class TestAskQuestionAnswerShapes:
 class TestReadBack:
     def test_confirms_the_true_value(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("METLIFE_INCOMPLETE")
+        line.dial("HARBORVIEW_INCOMPLETE")
         assert line.read_back("deductible_remaining", "$50.00") is True
 
     def test_rejects_a_wrong_value(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("METLIFE_INCOMPLETE")
+        line.dial("HARBORVIEW_INCOMPLETE")
         assert line.read_back("deductible_remaining", "$99.00") is False
 
     def test_readback_on_a_field_with_no_script_entry_is_rejected(self) -> None:
         line = SimulatedInsurerLine(FIXTURES_DIR)
-        line.dial("METLIFE_INCOMPLETE")
+        line.dial("HARBORVIEW_INCOMPLETE")
         assert line.read_back("not_a_real_field", "yes") is False
 
     def test_readback_on_a_missing_value_field_is_rejected(self) -> None:

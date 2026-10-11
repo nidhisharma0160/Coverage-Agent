@@ -30,10 +30,10 @@ def line(payer_id: str) -> SimulatedInsurerLine:
 
 class TestCleanSuccess:
     def test_all_fields_confirmed_and_reference_captured(self) -> None:
-        result = run_phone_check(brief("METLIFE_INCOMPLETE"), line("METLIFE_INCOMPLETE"))
+        result = run_phone_check(brief("HARBORVIEW_INCOMPLETE"), line("HARBORVIEW_INCOMPLETE"))
 
         assert result.success is True
-        assert result.call_reference_number == "REF-METLIFE-0001"
+        assert result.call_reference_number == "REF-HARBORVIEW-0001"
         assert result.benefit is not None
         assert result.benefit.active is True
         assert result.benefit.covered is True
@@ -43,7 +43,7 @@ class TestCleanSuccess:
         assert result.benefit.source == "phone_readback"
 
     def test_dialogue_has_turns_in_increasing_order(self) -> None:
-        result = run_phone_check(brief("METLIFE_INCOMPLETE"), line("METLIFE_INCOMPLETE"))
+        result = run_phone_check(brief("HARBORVIEW_INCOMPLETE"), line("HARBORVIEW_INCOMPLETE"))
 
         assert len(result.dialogue) > 0
         turn_numbers = [t.turn for t in result.dialogue]
@@ -51,20 +51,20 @@ class TestCleanSuccess:
         assert turn_numbers == list(range(1, len(turn_numbers) + 1))
 
     def test_transcript_is_flat_strings_matching_dialogue(self) -> None:
-        result = run_phone_check(brief("METLIFE_INCOMPLETE"), line("METLIFE_INCOMPLETE"))
+        result = run_phone_check(brief("HARBORVIEW_INCOMPLETE"), line("HARBORVIEW_INCOMPLETE"))
 
         assert len(result.transcript) == len(result.dialogue)
         assert all(isinstance(line_, str) for line_ in result.transcript)
 
     def test_evidence_ref_present_on_benefit_related_turns(self) -> None:
-        result = run_phone_check(brief("METLIFE_INCOMPLETE"), line("METLIFE_INCOMPLETE"))
+        result = run_phone_check(brief("HARBORVIEW_INCOMPLETE"), line("HARBORVIEW_INCOMPLETE"))
 
         refs = {t.evidence_ref for t in result.dialogue if t.evidence_ref}
         assert "deductible_remaining" in refs
         assert "coinsurance_percent" in refs
 
     def test_disclosure_turn_present_and_agent_speaks_first_substantive_line(self) -> None:
-        result = run_phone_check(brief("METLIFE_INCOMPLETE"), line("METLIFE_INCOMPLETE"))
+        result = run_phone_check(brief("HARBORVIEW_INCOMPLETE"), line("HARBORVIEW_INCOMPLETE"))
 
         agent_turns = [t for t in result.dialogue if t.speaker == Speaker.AGENT]
         assert any("automated assistant" in t.text.lower() for t in agent_turns)
@@ -73,7 +73,7 @@ class TestCleanSuccess:
         # The conversation text itself must never claim to be a real company
         # or claim this is not simulated — the "simulated" labeling lives in
         # the demo/UI layer, but the dialogue must not contradict it either.
-        result = run_phone_check(brief("METLIFE_INCOMPLETE"), line("METLIFE_INCOMPLETE"))
+        result = run_phone_check(brief("HARBORVIEW_INCOMPLETE"), line("HARBORVIEW_INCOMPLETE"))
 
         for turn in result.dialogue:
             assert "real insurer" not in turn.text.lower()
@@ -168,14 +168,14 @@ class TestHoldTimeout:
 
 class TestRepRefused:
     def test_refusal_after_disclosure_fails_with_rep_refused(self) -> None:
-        result = run_phone_check(brief("DELTA_UNSUPPORTED"), line("DELTA_UNSUPPORTED"))
+        result = run_phone_check(brief("NORTHBAY_UNSUPPORTED"), line("NORTHBAY_UNSUPPORTED"))
 
         assert result.success is False
         assert result.failure_reason == "rep_refused"
         assert result.benefit is None
 
     def test_no_questions_are_asked_after_a_refusal(self) -> None:
-        result = run_phone_check(brief("DELTA_UNSUPPORTED"), line("DELTA_UNSUPPORTED"))
+        result = run_phone_check(brief("NORTHBAY_UNSUPPORTED"), line("NORTHBAY_UNSUPPORTED"))
 
         joined = " ".join(result.transcript)
         assert "remaining deductible" not in joined.lower()
@@ -194,10 +194,10 @@ class TestIvrDeadEnd:
 class TestSimulatedPhoneClient:
     def test_verify_wraps_run_phone_check(self) -> None:
         client = SimulatedPhoneClient(FIXTURES_DIR)
-        result = client.verify(brief("METLIFE_INCOMPLETE"))
+        result = client.verify(brief("HARBORVIEW_INCOMPLETE"))
 
         assert result.success is True
-        assert result.call_reference_number == "REF-METLIFE-0001"
+        assert result.call_reference_number == "REF-HARBORVIEW-0001"
 
 
 class TestDroppedCallRedialsExactlyOnce:

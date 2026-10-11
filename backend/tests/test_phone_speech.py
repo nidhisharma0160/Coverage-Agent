@@ -245,7 +245,7 @@ class TestFailureDoesNotAffectVerification:
     def test_phone_check_result_unaffected_by_speech_errors(self) -> None:
         brief = ModelBrief(
             appt_id="A1",
-            payer_id="METLIFE_INCOMPLETE",
+            payer_id="HARBORVIEW_INCOMPLETE",
             procedure_codes=["D7140"],
             visit_date=date(2026, 10, 12),
         )
@@ -276,7 +276,7 @@ class TestNoPhiReachesSynthesis:
     def test_dialogue_text_never_contains_identity_fields(self) -> None:
         brief = ModelBrief(
             appt_id="A1",
-            payer_id="METLIFE_INCOMPLETE",
+            payer_id="HARBORVIEW_INCOMPLETE",
             procedure_codes=["D7140"],
             visit_date=date(2026, 10, 12),
         )

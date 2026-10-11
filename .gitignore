@@ -48,6 +48,7 @@ appointments.live.json
 backend/demo_audio/
 backend/scripts/demo_audio/
 backend/demo_data/
+backend/backups/
 *.log
 *.db
 *.sqlite

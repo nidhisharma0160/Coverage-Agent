@@ -57,9 +57,9 @@ PHONE_FIXTURES_DIR = str(_BACKEND_DIR / "fixtures" / "phone")
 # Scenario A/B reuse the exact fixture pairs already proven in Phase 2's
 # demo_phone_call.py — not new fixtures invented for this phase.
 # A: electronic incomplete -> phone "ok", complete+consistent benefits.
-SCENARIO_A_PAYER_ID = "METLIFE_INCOMPLETE"
+SCENARIO_A_PAYER_ID = "HARBORVIEW_INCOMPLETE"
 # B: electronic unsupported -> phone "rep_refused".
-SCENARIO_B_PAYER_ID = "DELTA_UNSUPPORTED"
+SCENARIO_B_PAYER_ID = "NORTHBAY_UNSUPPORTED"
 
 LIVE_TABLE_NAME = "coverage-agent-cases"
 

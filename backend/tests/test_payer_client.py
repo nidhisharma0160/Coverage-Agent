@@ -58,7 +58,7 @@ class TestFixtureClientLoadsEachOutcomeKind:
 
     def test_unsupported_fixture(self) -> None:
         client = FixtureClient(FIXTURES_DIR)
-        result = client.check_eligibility(appointment_for("DELTA_UNSUPPORTED"))
+        result = client.check_eligibility(appointment_for("NORTHBAY_UNSUPPORTED"))
 
         assert result.outcome == EligibilityOutcome.UNSUPPORTED
         assert result.raw_payload is None
@@ -116,7 +116,7 @@ class TestFixtureClientRoundTripsThroughValidator:
 
     def test_incomplete_fixture_leaves_coinsurance_and_annual_max_unknown(self) -> None:
         client = FixtureClient(FIXTURES_DIR)
-        result = client.check_eligibility(appointment_for("METLIFE_INCOMPLETE"))
+        result = client.check_eligibility(appointment_for("HARBORVIEW_INCOMPLETE"))
         assert isinstance(result.raw_payload, dict)
         benefit = extract_authoritative(result.raw_payload, self.PROC)
 
