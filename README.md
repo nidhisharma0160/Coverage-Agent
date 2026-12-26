@@ -4,7 +4,10 @@ An AI agent that verifies dental insurance benefits for an oral surgery
 practice's upcoming cases, so the treatment coordinator who normally does this
 by phone only has to look at the cases the agent genuinely can't resolve.
 
-**Live demo:** https://main.d267yjufjz1jg9.amplifyapp.com/demo/
+<img width="1628" height="920" alt="image" src="https://github.com/user-attachments/assets/dbb8d33c-2cde-4d55-a95a-84d939de5a18" />
+
+
+**Live demo:** [https://main.d267yjufjz1jg9.amplifyapp.com/demo/](https://main.d267yjufjz1jg9.amplifyapp.com/#how-it-works)
 
 
 **Demo Video:** https://www.youtube.com/watch?v=tycKFdEoTD8
